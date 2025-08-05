@@ -1,0 +1,383 @@
+cds = require('@sap/cds');
+const hdbext = require('@sap/hdbext');
+const hdbextPromisified = require("sap-hdbext-promisfied");
+
+module.exports = async function (srv) {
+    const db = await cds.connect.to('db');
+
+    //List of Authorized Schemas from Authorized Scopes of the user
+    srv.on('READ', 'AuthorizedSchemas', async req => {
+        //Get the original JWT token, luckly we still have it! It should be part of req.user.roles, but it does not work somehow
+        // let availableScopes = req.req?.tokenInfo?.getPayload()?.scope;
+        let availableScopes = ['HDI_HADES_T_HADES_TABLE_COLUMN_CONFIG_WRITE','HDI_HADES_T_TABLE1_WRITE', 'HDI_HADES_T_TABLE2_WRITE', 'HDI_LISTAPP_T_MATERIALMAPPING_WRITE', 'HDI_LISTAPP_T_EONPNLMATERIALMANUALEXCLUSIONS_WRITE', 'HDI_LISTAPP_T_CONQFINANCIALFACTORS_WRITE', 'HDI_LISTAPP_T_MILESTONE_GENERAL_WRITE', 'HDI_LISTAPP_T_MILESTONETARGETS_WRITE', 'HDI_GOVERNANCE_DASHBOARD_T_BDA_DEVELOPERS_WRITE', 'HDI_GOVERNANCE_DASHBOARD_T_BDA_TEAMS_WRITE', 'HDI_DIAGNOSTICS_T_BTP_APP_EXCEPTIONS_WRITE', 'HDI_VALUE_TRACKING_T_CITY_COORDINATES_WRITE', 'HDI_NPUC_T_REUSE_EVENTS_CLASSIFICATIONS_WRITE', 'HDI_QM_TOOL_T_FC_ID_WRITE', 'HDI_QM_TOOL_T_WBS_WRITE', 'HDI_FEPM_T_CS_APM_KPIS_AUTOMATION_STATUS_WRITE', 'HDI_MNF_CANVAS_T_QUALIFICATION_LEVEL_WRITE', 'HDI_MNF_CANVAS_T_CANVAS_TAGS_WRITE', 'HDI_DIAGNOSTICS_T_CONTAINERS_OBJECTS_USAGE_PIPELINE_CHECKS_WRITE', 'HDI_GOVERNANCE_DASHBOARD_T_CSAP_TABLES_WRITE'];
+        let result = [];
+
+        //Get all available entities from the db connection:
+        let schemaNamesFromEntities = {};
+        let schemaName = "";
+
+        const entities = db.entities;
+
+        Object.keys(entities).forEach(function (entity) {
+
+            //Remove the first part and save the name (output: schemaname_tablename, E.g., HDI_HADES_T_TABLE1 )
+            let schema_name_table_name = entity.replace(new RegExp(/^.+?\./), '').toUpperCase();
+
+            // Fetching schema names from entities
+            let match = schema_name_table_name.match(/^(.+?)_T_/);
+            if (match) {
+                schemaName = match[1];
+
+                // Check if schemaNamesFromEntities already has the schema, if not, add it
+                if (!schemaNamesFromEntities[schemaName]) {
+                    schemaNamesFromEntities[schemaName] = schemaName;
+                }
+
+            }
+
+        });
+
+        if (availableScopes) {
+
+            //Sort the array, so that it will nicely output in the drop downs using it
+            availableScopes.sort();
+
+            availableScopes.forEach(function (scope) {
+
+                let schemaName = "";
+
+                //Remove front part for table definition
+                let schema_name_table_name_from_scopes = scope.replace(new RegExp(/^.+?\./), '');
+                // Remove _WRITE part as part of standard (output: schemaname_tablename, E.g., HDI_HADES_T_TABLE1 )
+                schema_name_table_name_from_scopes = schema_name_table_name_from_scopes.replace(new RegExp('_WRITE$'), '');
+
+                // Fetching schema names from Scopes
+                let match = schema_name_table_name_from_scopes.match(/^(.+?)_T_/);
+                if (match) {
+                    schemaName = match[1];
+                }
+
+                // If schema is valid and exists in entities, we add it, otherwise there is no use
+                if (schemaNamesFromEntities[schemaName]) {
+                    // Check if result already has the schema, if not, add it
+                    if (!result.find(x => x.Schema === schemaName)) {
+                        result.push({
+                            Schema: schemaName
+                        })
+                    }
+
+                }
+            });
+
+        }
+        return result;
+    });
+
+    // List of Authorized tables based on Authorized schemas
+    srv.on('READ', 'AuthorizedTables', async req => {
+        //Get the original JWT token, luckly we still have it! It should be part of req.user.roles, but it does not work somehow
+        // let availableScopes = req.req?.tokenInfo?.getPayload()?.scope;
+        let availableScopes = ['HDI_HADES_T_HADES_TABLE_COLUMN_CONFIG_WRITE','HDI_HADES_T_TABLE1_WRITE', 'HDI_HADES_T_TABLE2_WRITE', 'HDI_LISTAPP_T_MATERIALMAPPING_WRITE', 'HDI_LISTAPP_T_EONPNLMATERIALMANUALEXCLUSIONS_WRITE', 'HDI_LISTAPP_T_CONQFINANCIALFACTORS_WRITE', 'HDI_LISTAPP_T_MILESTONE_GENERAL_WRITE', 'HDI_LISTAPP_T_MILESTONETARGETS_WRITE', 'HDI_GOVERNANCE_DASHBOARD_T_BDA_DEVELOPERS_WRITE', 'HDI_GOVERNANCE_DASHBOARD_T_BDA_TEAMS_WRITE', 'HDI_DIAGNOSTICS_T_BTP_APP_EXCEPTIONS_WRITE', 'HDI_VALUE_TRACKING_T_CITY_COORDINATES_WRITE', 'HDI_NPUC_T_REUSE_EVENTS_CLASSIFICATIONS_WRITE', 'HDI_QM_TOOL_T_FC_ID_WRITE', 'HDI_QM_TOOL_T_WBS_WRITE', 'HDI_FEPM_T_CS_APM_KPIS_AUTOMATION_STATUS_WRITE', 'HDI_MNF_CANVAS_T_QUALIFICATION_LEVEL_WRITE', 'HDI_MNF_CANVAS_T_CANVAS_TAGS_WRITE', 'HDI_DIAGNOSTICS_T_CONTAINERS_OBJECTS_USAGE_PIPELINE_CHECKS_WRITE', 'HDI_GOVERNANCE_DASHBOARD_T_CSAP_TABLES_WRITE'];
+        let result = [];
+
+        //Get all available entities from the db connection:
+        let schemaNamesFromEntities = {};
+        let tableNamesFromEntities = {};
+        let schemaName = "";
+        let tableName = "";
+        const entities = db.entities;
+
+        Object.keys(entities).forEach(function (entity) {
+
+            //Remove the first part and save the name (output: schemaname_tablename, E.g., HDI_HADES_T_TABLE1 )
+            let schema_name_table_name = entity.replace(new RegExp(/^.+?\./), '').toUpperCase();
+
+            // Fetching schema names from entities
+            let match = schema_name_table_name.match(/^(.+?)_T_/);
+            if (match) {
+                schemaName = match[1];
+                schemaNamesFromEntities[schemaName] = schemaName;
+            }
+
+            // Fetching table names from entities (E.g., T_TABLE1)
+            let match2 = schema_name_table_name.match(/_T_(.+)$/);
+            if (match2) {
+                tableName = "T_" + match2[1];
+                tableNamesFromEntities[tableName] = tableName;
+
+            }
+        });
+
+        if (availableScopes) {
+
+            //Sort the array, so that it will nicely output in the drop downs using it
+            availableScopes.sort();
+
+            availableScopes.forEach(function (scope) {
+
+                let schemaName = "";
+                let tableName = "";
+
+                //Remove front part for table definition
+                let schema_name_table_name_from_scopes = scope.replace(new RegExp(/^.+?\./), '');
+                //Remove _WRITE part as part of standard (output: schemaname_tablename, E.g., HDI_HADES_T_TABLE1 )
+                schema_name_table_name_from_scopes = schema_name_table_name_from_scopes.replace(new RegExp('_WRITE$'), '');
+
+                // Fetching schema names from Scopes
+                let match = schema_name_table_name_from_scopes.match(/^(.+?)_T_/);
+                if (match) {
+                    schemaName = match[1];
+                }
+                // Fetching table names from entities (E.g., T_TABLE1)
+                let match2 = schema_name_table_name_from_scopes.match(/_T_(.+)$/);
+                if (match2) {
+                    tableName = "T_" + match2[1];
+
+                }
+
+                //If schema exists, we add it, otherwise there is no use
+                if (schemaNamesFromEntities[schemaName]) {
+                    //If table exists, we add it, otherwise there is no use
+                    if (tableNamesFromEntities[tableName]) {
+                        result.push({
+                            Scope: scope,
+                            Schema: schemaName,
+                            Table: tableName
+                        })
+                    }
+                }
+
+            });
+
+        }
+
+        // Apply the filters as per the request ($filter)
+        let reqSchema = req?._?.odataReq?._queryOptions?.$filter?.split("eq")[1].trim().replaceAll("'", '');
+        console.log("reqSchema: ", reqSchema);
+        let aResultTab = [];
+        if (reqSchema) {
+            aResultTab = result.filter(tab => tab.Schema === reqSchema);
+        }
+        else {
+            aResultTab = result;
+        }
+        return aResultTab;
+
+    });
+
+    // srv.on('READ', 'TableColumnConfig', async req => {
+    //     // Get the list of columns which are marked as readonly by querying T_HADES_TABLE_COLUMN_CONFIG table
+    //     // SQL is....  
+    //     // SELECT 
+    //     //      "SCHEMA_NAME" || '_' || "TABLE_NAME" || '_WRITE' as "SCOPE",
+    //     //      "SCHEMA_NAME",
+    //     //      "TABLE_NAME",
+    //     //      "COLUMN_NAME",
+    //     //      "VISIBILITY_READ_ONLY_IND"
+    //     //  FROM "tables.hdi_hades::T_HADES_TABLE_COLUMN_CONFIG"
+    //     //  WHERE Upper(VISIBILITY_READ_ONLY_IND) = 'YES' and HADES_RECORD_MODE <> 'D'
+
+    // });
+
+    // srv.on("CREATE", async (req) => {
+    //     try {
+    //         return await cds.transaction(req).run(req.query);
+    //     } catch (error) {
+    //         if (error.message === 'ENTITY_ALREADY_EXISTS') {
+    //             req.error({
+    //                 code: 'CREATE_FAILED',
+    //                 message: 'A record with same key value already exists in the table. If this is not the case, please restore from deleted records as this entry could have been deleted',
+    //                 status: 400
+    //             })
+    //         }
+    //     }
+    // })
+
+    // Changelogs for Create/Add functionality
+    srv.before("CREATE", req => {
+        req.query.INSERT.entries[0].HADES_RECORD_MODE = 'C';
+        req.query.INSERT.entries[0].HADES_CREATED_BY = req?.user?.id?.toUpperCase();
+        req.query.INSERT.entries[0].HADES_MODIFIED_BY = req?.user?.id?.toUpperCase();
+        req.query.INSERT.entries[0].HADES_CREATED_ON = new Date().toISOString();
+        req.query.INSERT.entries[0].HADES_MODIFIED_ON = new Date().toISOString();
+
+        let obj = req.target.elements;
+        let data = req.data;
+        let valid = true;
+        let msg = "Incorrect input specified for data type";
+        for (var key in data) {
+            if (data.hasOwnProperty(key) && obj[key] && data[key]) {
+                switch (obj[key].type.split('.')[1].toUpperCase()) {
+                    case 'STRING':
+                        if (obj[key].type.split('.')[1].toUpperCase() !== (typeof data[key]).toUpperCase()) {
+                            msg = msg + " String for " + key;
+                            valid = false;
+                        }
+                        // Below code (193-197) to keep only characters rather than numbers+digits
+                        // var matches = data[key].match(/\d+/g);
+                        // if(matches !== null){
+                        //     msg = msg + " String for " + key;
+                        //     valid = false;
+                        // }       
+                        break;
+                    case 'INTEGER':
+                        if (data[key]) {
+                            if ((typeof data[key]).toUpperCase() !== 'NUMBER') {
+                                msg = msg + " Integer for " + key;
+                                valid = false;
+                            }
+                        }
+                        break;
+                    case 'DECIMAL':
+                        if (data[key]) {
+                            // var num = Number(data[key]);
+                            // var variance = num % 1;
+                            // if (!variance) {
+                            //     msg = msg + " Decimal for " + key;
+                            //     valid = false;
+                            // }
+                        }
+                        break;
+                }
+            }
+            if (!valid) {
+                break;
+            }
+        }
+        if (!valid) {
+            req.reject(400, msg);
+        }
+
+    });
+
+    // Changelogs for Update/edit functionality
+    srv.before("UPDATE", req => {
+        if (req.query.UPDATE.data.HADES_RECORD_MODE === 'M') {
+            req.query.UPDATE.data.HADES_RECORD_MODE = 'R';
+        }
+        else if (req.query.UPDATE.data.HADES_RECORD_MODE === 'R' || req.query.UPDATE.data.HADES_RECORD_MODE === 'C') {
+            req.query.UPDATE.data.HADES_RECORD_MODE = 'U';
+        }
+        req.query.UPDATE.data.HADES_MODIFIED_BY = req?.user?.id?.toUpperCase();
+        req.query.UPDATE.data.HADES_MODIFIED_ON = new Date().toISOString();
+
+
+        let obj = req.target.elements;
+        let data = req.data;
+        let valid = true;
+        let msg = "Incorrect input specified for data type";
+        for (var key in data) {
+            if (data.hasOwnProperty(key) && obj[key] && data[key]) {
+                switch (obj[key].type.split('.')[1].toUpperCase()) {
+                    case 'STRING':
+                        if (obj[key].type.split('.')[1].toUpperCase() !== (typeof data[key]).toUpperCase()) {
+                            msg = msg + " String for " + key;
+                            valid = false;
+                        }
+                        // Below code (193-197) to keep only characters rather than numbers+digits
+                        // var matches = data[key].match(/\d+/g);
+                        // if(matches !== null){
+                        //     msg = msg + " String for " + key;
+                        //     valid = false;
+                        // }
+                        
+                        // Allow '/' in STRING data type
+                        // if (!/^[a-zA-Z0-9/]*$/.test(data[key])) {
+                        //     msg = msg + " String for " + key;
+                        //     valid = false;
+                        // }       
+                        break;
+                    case 'INTEGER':
+                        if (data[key]) {
+                            if ((typeof data[key]).toUpperCase() !== 'NUMBER') {
+                                msg = msg + " Integer for " + key;
+                                valid = false;
+                            }
+                        }
+                        break;
+                    case 'DECIMAL':
+                        if (data[key]) {
+                            // var num = Number(data[key]);
+                            // var variance = num % 1;
+                            // if (!variance) {
+                            //     msg = msg + " Decimal for " + key;
+                            //     valid = false;
+                            // }
+                        }
+                        break;
+                }
+            }
+            if (!valid) {
+                break;
+            }
+        }
+        if (!valid) {
+            req.reject(400, msg);
+        }
+    });
+
+    srv.before("DELETE", req => {
+        req.query.DELETE.data.HADES_RECORD_MODE = 'D';
+        // req.query.DELETE.data.HADES_MODIFIED_BY = req?.user?.id?.toUpperCase();
+        //    req.query.DELETE.data.HADES_MODIFIED_ON = new Date().toISOString();
+    })
+
+    srv.before("READ", req => {
+        if (req && req.query && req.query.SELECT && req.query.SELECT &&
+            req.query.SELECT.limit && req.query.SELECT.limit.rows && req.query.SELECT.limit.rows.val && req.query.SELECT.limit.rows.val > 500) {
+            req.query.SELECT.limit.rows.val = 10000;
+        }
+    })
+
+    // ********************************************
+    //  DO NOT write any code below this line
+    // ********************************************
+
+
+    // Vivek: Below old code is for reference
+
+    // srv.after('READ', req => {
+    //     let res = [];
+    //     let IsNotCount = false;
+    //     if (Object.prototype.toString.call(req) == '[object Array]') {
+    //         req.every(item => {
+    //             if (item.hasOwnProperty('$count')) { return IsNotCount; } else {
+    //                 if (item.hasOwnProperty('HADES_RECORD_MODE')){
+    //                     IsNotCount = true;
+    //                     if (item.HADES_RECORD_MODE !== 'D') {
+    //                         res.push(req);
+    //                     }
+    //                 }
+    //                 return true;
+    //             }
+    //         });
+    //         if (IsNotCount) {
+    //             req = res;
+    //         }
+    //     }
+    // });
+
+    // srv.on('BulkInsert', async req => {
+    //     try {
+    //         let entity =  req?.data?.entity;
+    //         let mode =  req?.data?.mode; 
+    //         //Attempt to do logging, but do not fail the call on it
+    //         const userId = req?.user?.id?.toUpperCase() || "testuser";
+    //         const _connection = new hdbextPromisified(await hdbextPromisified.createConnection(db.options.credentials));
+    //         const _procedureToCall = await _connection.loadProcedurePromisified(hdbext, null, "procedures::PR_RECORD_LOGS");
+
+    //         const loggingObject = [{
+    //             TableName: entity,
+    //             CHANGED_BY: userId,
+    //             Mode: mode
+    //         }];
+
+    //         const result = await _connection.callProcedurePromisified(_procedureToCall, { IP_DATA: loggingObject });
+    //         console.log("====== Logging upload successfull ======");
+    //     }
+    //     catch (error) {
+    //         console.log(JSON.stringify(error));
+    //     }
+    // })
+
+}

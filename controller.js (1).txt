@@ -1,0 +1,2009 @@
+/*global XLSX*/
+sap.ui.define([
+    "hades_ui5/controller/BaseController",
+    "sap/m/MessageToast",
+    "sap/m/MessageBox",
+    "sap/ui/model/json/JSONModel",
+    "sap/m/ColumnListItem",
+    "sap/ui/core/BusyIndicator",
+    "../model/models",
+    "sap/ui/core/CustomData",
+    "./formatter",
+    "sap/m/Button",
+    "sap/m/Text",
+    "sap/m/Dialog",
+    "sap/ui/export/Spreadsheet"
+], function (BaseController, MessageToast, MessageBox, JSONModel, ColumnListItem, BusyIndicator, modellib, CustomData, formatter, Button, Text, Dialog,
+    Spreadsheet
+) {
+    jQuery.sap.require("hades_ui5.lib.xlsx");
+    "use strict";
+
+    return BaseController.extend("hades_ui5.controller.HADESMain", {
+
+
+        formatter: formatter,
+
+        /**
+         *  Hook for initializing the controller
+         */
+        onInit: function () {
+            var that = this;
+
+            var oViewModel = new JSONModel({
+                busy: false,
+                hasUIChanges: false,
+                hasUIChangesCreate: false,
+                hasUIChangesEdit: false,
+                usernameEmpty: true,
+                order: 0,
+                IsEditMode: false
+            });
+            that.getView().setModel(oViewModel, "appView");
+
+            var oModel = this.getOwnerComponent().getModel("hadesModel");
+            oModel.setSizeLimit(9999999);
+
+            this.getView().setModel(oModel);
+
+            this._bTechnicalErrors = false;
+
+            const router = this.getOwnerComponent().getRouter();
+            const route = router.getRoute("home");
+            router.attachRouteMatched(this._onRoute, this);
+            // oModel.attachEventOnce("requestCompleted",function(){
+            //     //oModel.detachRequestCompleted();
+            //     var seaPara = new URLSearchParams(window.location.search);
+            //     var tabName = seaPara.get("sap-startup-params").split("tabName=")[1];
+            //     if (tabName) {
+            //         that.intialiseTables(tabName);
+            //     }
+            // }.bind(this));  
+        },
+        _onRoute: function (oEvent) {
+            var sTable;
+            var oArgs = oEvent.getParameter("arguments");
+            var tabName = oArgs["?query"] ? oArgs["?query"].tabName : null;
+            if (tabName) {
+                sTable = tabName;
+            } else {
+                var seaPara = new URLSearchParams(window.location.search);
+                var tabName = seaPara.get("sap-startup-params").split("tabName=")[1];
+                sTable = tabName;
+            }
+            var that = this;
+            var oModel = this.getOwnerComponent().getModel("hadesModel");
+            oModel.attachEventOnce("requestCompleted", function () {
+                that.intialiseTables(tabName);
+            });
+        },
+        onAfterRendering: function () {
+
+        },
+        intialiseTables: function (tab) {
+            var data = tab.split("_T_");
+            var schema = data[0];
+            var tabName = "T_" + data[1];
+            this.getView().byId("cbAvailableSchemas").setSelectedKey(schema);
+            this.onChangeSchema('', schema, tab);
+        },
+
+        // Copy functionality
+        onCopy: function () {
+            this.getView().getModel()
+            var oTable = this.getView().byId("resultTable");
+            var aSelected = oTable.getSelectedItems();
+            this.aCopiedContext = [];
+            var that = this;
+            var objectArray = [];
+            aSelected.forEach(function (oSelected) {
+                let object = oSelected.getBindingContext("viewTableModel").getObject();
+                objectArray.push(object)
+            });
+            if (aSelected) {
+                oTable.removeSelections();
+            } else {
+                MessageToast.show("Please select a record first!");
+                return;
+            }
+            objectArray.forEach(function (object) {
+                //let object = oSelected.getBindingContext("viewTableModel").getObject();
+                //console.log(object);
+                let oEntry = Object.assign({}, object);
+                let oModel = that.getView().getModel("viewTableModel");
+                let aData = oModel.getData();
+                that.operation = "MCREATE";
+                oEntry.IsLineEdit = false;
+                oEntry.IsLineCreate = true;
+                aData.unshift(oEntry);
+                oModel.setData(aData);
+                that._setUIChanges(true);
+                that.aCopiedContext.push(oTable.getItems()[0]);
+                object = null;
+            });
+            that.aCopiedContext.forEach(function (item) {
+                oTable.setSelectedItem(item);
+            });
+            this._setUIChanges(true);
+        },
+
+        onCreate: function () {
+            this.validationStatus = true;
+            var oModel = this.getView().getModel("appView");
+            if (oModel.getProperty("/hasUIChangesCreate") || oModel.getProperty("/hasUIChangesEdit")) {
+                return;
+            }
+            var oModel = this.getView().getModel("viewTableModel");
+            var aData = oModel.getData();
+            this.operation = "CREATE";
+            aData.unshift({
+                IsLineEdit: false,
+                IsLineCreate: true
+            });
+            oModel.setData(aData);
+            this._setUIChanges(true);
+            var oList = this.byId("resultTable");
+            // Select and focus the table row that contains the newly created entry
+            oList.getItems().some(function (oItem) {
+                if (oItem.getBindingContext() === oList) {
+                    oItem.focus();
+                    oItem.setSelected(true);
+                    return true;
+                }
+            });
+
+        },
+        // Create a new entry
+        onCreate_: function () {
+            this.validationStatus = true;
+            var sTable = this.getSelectedTable(),
+                RequiredColumns = this.getRequiredColumns(this, sTable),
+
+                columnList = {};
+
+            var row = new ColumnListItem();
+
+            for (var i in RequiredColumns) {
+                let width = RequiredColumns[i].Length * 3; //controls the width of the input fields
+
+                if (RequiredColumns[i].Type === "Number") {
+                    row.addCell(new sap.m.Input(
+                        {
+                            width: width + "px",
+                            type: "Number",
+                            liveChange: this.onChangeNumber.bind(this)
+                        }             //controls the width of the input fields
+                    ));
+                } else if (RequiredColumns[i].Type.includes("Date")) {
+                    row.addCell(new sap.m.DatePicker(
+
+                    ));
+                } else {
+                    row.addCell(new sap.m.Input(
+                        { width: width + "px" }             //controls the width of the input fields
+                    ));
+                }
+
+            }
+
+            var oList = this.byId("resultTable");
+            oList.addItem(row);
+
+            this._setUIChanges(true);
+
+            // Select and focus the table row that contains the newly created entry
+            oList.getItems().some(function (oItem) {
+                if (oItem.getBindingContext() === oList) {
+                    oItem.focus();
+                    oItem.setSelected(true);
+                    return true;
+                }
+            });
+            this.operation = "CREATE";
+        },
+
+        onChangeNumber: function (oEvent) {
+            var object = oEvent.getSource().getBindingContext("viewTableModel").getObject();
+            this.validateCell(oEvent.getSource().getParent(), object);
+        },
+
+        /**
+         * Set hasUIChanges flag in View Model
+         * @param {boolean} [bHasUIChanges] - set or clear hasUIChanges
+         * if bHasUIChanges is not set, the hasPendingChanges-function of the OdataV4 model determines the result
+         */
+        _setUIChanges: function (bHasUIChanges, action = "create") {
+            if (BaseController.technicalerror) {
+                // If there is currently a technical error, then force 'true'.
+                bHasUIChanges = true;
+            } else if (bHasUIChanges === undefined) {
+                bHasUIChanges = this.getView().getModel().hasPendingChanges();
+            }
+            var oModel = this.getView().getModel("appView");
+
+            oModel.setProperty("/hasUIChangesCreate", bHasUIChanges);
+            oModel.setProperty("/hasUIChanges", bHasUIChanges);
+        },
+
+        /**
+         * Set busy flag in View Model
+         * @param {boolean} bIsBusy - set or clear busy
+         */
+        _setBusy: function (bIsBusy) {
+            var oModel = this.getView().getModel("appView");
+            oModel.setProperty("/busy", bIsBusy);
+        },
+
+        _getText: function (sTextId, aArgs) {
+            return this.getOwnerComponent().getModel("i18n").getResourceBundle().getText(sTextId, aArgs);
+        },
+
+        onSave: function () {
+            if (this.operation === "CREATE") {
+                this.onSaveCreate();
+            }
+            if (this.operation === "MCREATE") {
+                this.onSaveMultiCreate();
+            }
+            if (this.operation === "EDIT") {
+                this.onSaveEdit();
+            }
+        },
+
+        onSaveMultiCreate: function () {
+            var that = this;
+            this.aCopiedContext.forEach(function (item) {
+                that._execSave(item);
+            });
+        },
+
+        // Save changes as part of Create functionality
+        onSaveCreate: function () {
+            var oTable = this.byId("resultTable");
+            var model = this.getView().getModel("viewTableModel");
+            var data = model.getData();
+            this._execSave(oTable.getItems()[0]);
+
+        },
+        _execSave: function (row) {
+            var sTable = this.getSelectedTable();
+            var fnSuccess = function () {
+                this._setBusy(false);
+                MessageToast.show(this._getText("CreatechangesSentMessage"));
+                this._setUIChanges(false);
+                this.onChangeTable();
+                this.getView().getModel("appView").refresh();
+                modellib.updateLog(this.sSelectedTable, "INSERT");
+            }.bind(this);
+
+            var fnError = function (oError) {
+                this._setBusy(false);
+                this._setUIChanges(false);
+                var msg = JSON.parse(oError.responseText).error.message.value;
+                //MessageBox.error("refc");
+            }.bind(this);
+
+            if (this.validateInput(row)) {
+                this._setBusy(true);
+                let oEntry = Object.assign({}, row.getBindingContext("viewTableModel").getObject());
+                delete oEntry.IsLineEdit;
+                delete oEntry.IsLineCreate;
+                this.getView().getModel().create('/' + sTable, oEntry, { success: fnSuccess, error: fnError });
+            }
+            this._bTechnicalErrors = false; // If there were technical errors, a new save resets them.
+        },
+
+        validateCell: function (cell, object, IsSave) {
+            var that = this;
+            if (cell.getAggregation("items").length < 2) {
+                return;
+            }
+
+            var keyField = cell.getAggregation("items")[1].getAggregation("customData")[0].getProperty("value");
+
+            var type = cell.getAggregation("items")[0].getAggregation("customData")[0].getProperty("value");
+            var key = cell.getAggregation("items")[0].getAggregation("customData")[0].getProperty("key");
+            if (keyField && !object[key]) {
+                that.validationStatus = false;
+                cell.getAggregation("items")[0].setValueState('Error');
+                if (IsSave) {
+                    MessageBox.error("cannot insert NULL or update to NULL:" + " " + key);
+                }
+                return false;
+            }
+            if (object[key]) {
+                if (type === "Integer") {
+                    if (object[key].toString().includes(".") ||
+                        isNaN(object[key])) {
+                        that.validationStatus = false;
+                        cell.getAggregation("items")[0].setValueState('Error');
+                        if (IsSave) {
+                            MessageBox.error("Invalid value provided for data type Integer");
+                        }
+                        return false;
+                    }
+                    else {
+                        object[key] = parseInt(object[key], 10);
+                    }
+                }
+                if (type === "Decimal") {
+                    if (!(object[key].toString().includes(".")) ||
+                        isNaN(object[key])) {
+                        that.validationStatus = false;
+                        cell.getAggregation("items")[0].setValueState('Error');
+                        if (IsSave) {
+                            MessageBox.error("Invalid value provided for data type Decimal");
+                        }
+                        return false;
+                    }
+                }
+            }
+            cell.getAggregation("items")[0].setValueState('None');
+            return true;
+        },
+
+        validateInput: function (row) {
+            this.validationStatus = true;
+            var that = this;
+            var object = row.getBindingContext("viewTableModel").getObject();
+
+            row.getAggregation("cells").every(function (cell) {
+                return that.validateCell(cell, object, true);
+            });
+            return this.validationStatus;
+        },
+
+        // Refresh functionality to refresh when backend is modified
+        onRefresh: function () {
+            this.onChangeTable();
+        },
+
+        // Save changes as part of Edit functionality
+        onSaveEdit: function () {
+
+            var oTable = this.byId("resultTable");
+            var aSelected = this.getView().byId("resultTable").getSelectedItems();
+            var fnSuccess = function (res) {
+                if (this.upDateError) { } else {
+                    this._setBusy(false);
+                    MessageToast.show(this._getText("EditchangesSentMessage"));
+                    // sap.m.MessageToast.show(" Updated successfully" );
+                    this._setUIChanges(false);
+                    this.onChangeTable();
+                    this.getView().getModel("appView").refresh();
+                    modellib.updateLog(this.sSelectedTable, "UPDATE");
+                }
+            }.bind(this);
+
+            var fnError = function (oError) {
+                this.upDateError = true;
+                this._setBusy(false);
+                this._setUIChanges(false);
+                var msg = JSON.parse(oError.responseText).error.message.value;
+            }.bind(this);
+            this.getView().getModel().setUseBatch(true);
+            this.getView().getModel().setDeferredGroups(["medit"]);
+            var mParam = { groupId: "medit", success: fnSuccess, error: fnError };
+            var that = this;
+            var editValid = true;
+            this.upDateError = false;
+            aSelected.every(function (item) {
+                if (that.validateInput(item)) {
+                    that._setBusy(true);
+                    //for(oEntry of JSONdata){
+                    var object = item.getBindingContext("viewTableModel").getObject();
+                    let oEntry = Object.assign({}, object);
+                    delete oEntry.IsLineEdit;
+                    delete oEntry.IsLineCreate;
+                    var sPath = that.getPathForSelectedRow(item);
+                    that.getView().getModel().update(sPath, oEntry, mParam);
+
+                } else {
+                    editValid = false;
+
+                }
+                return editValid;
+            });
+            if (editValid) {
+                this.getView().getModel().submitChanges(mParam);
+            }
+            this._bTechnicalErrors = false;
+        },
+        getPathForSelectedRow: function (oSelected, IsExcel, IsRestore) {
+            var sTable = this.getSelectedTable();
+            var oEntry;
+            if (IsExcel) {
+                oEntry = oSelected;
+                var oTable = this.getView().byId("resultTable");
+                oSelected = oTable.getItems()[0];
+            } else if (IsRestore) {
+                oEntry = oSelected.getBindingContext("restoreTableDialog").getObject();
+            } else {
+                oEntry = oSelected.getBindingContext("viewTableModel").getObject();
+            }
+            var path = "";
+            oSelected.getAggregation("cells").every(function (cell) {
+                if (cell.getAggregation("items").length < 2) {
+                    return true;
+                }
+                var key = cell.getAggregation("items")[1].getAggregation("customData")[0].getProperty("value");
+                var field = cell.getAggregation("items")[1].getAggregation("customData")[0].getProperty("key");
+                var type = cell.getAggregation("items")[0].getAggregation("customData")[0].getProperty("value");
+                if (key) {
+                    if (path) {
+                        if (type === "Integer") {
+                            path = path + "," + field + "=" + oEntry[field];
+                        }
+                        else if (type === "Date") {
+                            let date;
+                            if (IsExcel) {
+                                date = "datetime'" + new Date(oEntry[field]).toISOString().slice(0, 19) + "'";
+                            } else {
+                                date = "datetime'" + oEntry[field].toISOString().slice(0, 19) + "'";
+                            }
+                            path = path + "," + field + "=" + date;
+                        }
+                        else {
+                            path = path + "," + field + "='" + oEntry[field] + "'";
+                        }
+                    }
+
+                    else {
+                        if (type === "Integer") {
+                            path = field + "=" + oEntry[field];
+                        }
+                        else if (type === "Date") {
+                            let date = "datetime'" + oEntry[field].toISOString().slice(0, 19) + "'";
+                            path = field + "=" + date;
+                        }
+                        else {
+                            path = field + "='" + oEntry[field] + "'";
+                        }
+                    }
+                }
+                return true;
+            });
+            return "/" + sTable + "(" + path + ")";
+
+        },
+        onSaveDelete: function (sPath, oEntry) {
+            var oTable = this.byId("resultTable");
+            var oModel = oTable.getModel();
+            var fnSuccess = function () {
+                this._setBusy(false);
+                MessageToast.show("Records deleted successfully!");
+                this.oDeleteConfirmDialog.close();
+                this.onChangeTable();
+            }.bind(this);
+
+            var fnError = function (oError) {
+                this._setBusy(false);
+                this._setUIChanges(false);
+                MessageBox.error(oError.message);
+            }.bind(this);
+
+            oModel.update(sPath, oEntry, { success: fnSuccess, error: fnError });
+            this.onRefresh();
+        },
+
+        onEdit: function () {
+            var aSelected = this.byId("resultTable").getSelectedItems();
+            if (aSelected.length === 0) {
+                MessageToast.show("Please select an item first!");
+                return;
+            }
+            this._setUIChanges(true, "edit");
+            this.operation = "EDIT";
+            var oModel = this.getView().getModel("viewTableModel");
+            aSelected.forEach(function (item) {
+                var oContext = item.getBindingContext("viewTableModel");
+                var aData = oModel.getData();
+                var sPath = oContext.getPath().split("/")[1];
+                aData[sPath].IsLineEdit = true;
+                aData[sPath].IsLineCreate = false;
+                oModel.setData(aData);
+            });
+        },
+
+        // Edit changes
+        onEdit_: function () {
+            var oSelected = this.byId("resultTable").getSelectedItem();
+            var sTable = this.getSelectedTable();
+            var oTable = this.byId("resultTable");
+            var oRow = oTable.getItems()[0];
+            var oBindingContext = oRow.getBindingContext();
+
+            var oContext = oSelected.getBindingContext();
+            var selectedValues = [];
+            var editableColumns = [];
+            for (var j = 0; j < oTable.getColumns().length; j++) {
+                selectedValues[j] = oSelected.getAggregation("cells")[j]?.getText();
+                editableColumns[j] = oTable.getColumns()[j].getCustomData()[0].getProperty("value");
+            }
+
+            oSelected.removeAllCells();
+
+            for (var j = 0; j < oTable.getColumns().length; j++) {
+                if (oTable.getColumns()[j].getCustomData()[0].getProperty("value")) {
+                    oSelected.addCell(new sap.m.Text({
+                        text: selectedValues[j]
+                    })
+                    );
+                    // oSelected.addCell(new sap.m.Label({
+                    //     text: "* " + oTable.getColumns()[j].getLabel(),
+                    //     class: "redAsterisk"
+                    // })
+                    // );
+                } else {
+                    oSelected.addCell(new sap.m.Input({
+                        value: selectedValues[j]
+                    })
+                    );
+                }
+            }
+            this._setUIChanges(true, "edit");
+            this.operation = "EDIT";
+        },
+
+
+        onDelete: function () {
+            var oTable = this.byId("resultTable");
+            var oModel = oTable.getModel();
+
+            // Get the selected row
+            var oSelectedRow = oTable.getSelectedItem();
+            if (!oSelectedRow) {
+                MessageToast.show("Please select a record first!");
+                return;
+            }
+
+            var that = this;
+            if (!this.oDeleteConfirmDialog) {
+                this.oDeleteConfirmDialog = new Dialog({
+                    type: "Message",
+                    title: "Delete Confirmation",
+                    content: new Text({
+                        text: "Do you really want to delete?"
+                    }),
+                    beginButton: new Button({
+                        type: "Reject",
+                        text: "Delete",
+                        press: that.onDeleteConfirm.bind(that)
+                    }),
+                    endButton: new Button({
+                        text: "Cancel",
+                        press: function () {
+                            that.oDeleteConfirmDialog.close();
+                        }
+                    })
+                })
+            }
+            this.oDeleteConfirmDialog.open();
+
+        },
+        onDeleteConfirm: function () {
+            var oTable = this.byId("resultTable");
+            var that = this;
+            var oModel = oTable.getModel();
+            // Get the selected row
+            oTable.getSelectedItems().forEach(function (oSelectedRow) {
+                var oBindingContext = oSelectedRow.getBindingContext("viewTableModel");
+                var object = oBindingContext.getObject();
+                var sPath = that.getPathForSelectedRow(oSelectedRow);
+                object.HADES_RECORD_MODE = 'D';
+                delete object.IsLineEdit;
+                delete object.IsLineCreate;
+                that.onSaveDelete(sPath, object);
+                // that.getView().getModel().remove(sPath, {
+                //     success: function () {
+                //         // Successful deletion
+                //         MessageToast.show("Records deleted successfully!");
+                //         that.oDeleteConfirmDialog.close();
+                //         that.onChangeTable();
+                //     }.bind(that),
+                //     error: function (oError) {
+                //         // Handle deletion error
+                //         console.error("Error deleting record:", oError);
+                //     }
+                // });
+            })
+
+        },
+        onPressExcelIcon: function () {
+            if (!this.oUploadExcelDialog) {
+                this.oUploadExcelDialog = sap.ui.xmlfragment(this.getView().getId(),
+                    "hades_ui5.fragments.UploadDialog", this);
+                this.getView().addDependent(this.oUploadExcelDialog);
+            }
+            this.oUploadExcelDialog.open();
+        },
+        onChangeUploader: function (oEvent) {
+            this.getView().setModel(new JSONModel(), "excelDataModel")
+            this.readData(oEvent.getParameter("files") && oEvent.getParameter("files")[0]);
+        },
+        onUpload: function (oEvent) {
+            var exData = this.getView().getModel("excelDataModel").getData();
+            var sTable = this.getSelectedTable();
+            var fnSuccess = function () {
+                this._setBusy(false);
+                MessageToast.show(this._getText("ExcelUploadMessage"));
+                this._setUIChanges(false);
+                this.byId("idFileUploader").setValue("");
+                //this.onChangeTable();
+                this.oUploadExcelDialog.close();
+                this.getView().getModel("appView").refresh();
+                modellib.updateLog(this.sSelectedTable, "INSERT");
+            }.bind(this);
+
+            var fnError = function (oError) {
+                this._setBusy(false);
+                this._setUIChanges(false);
+                var msg = JSON.parse(oError.responseText).error.message.value;
+                //MessageBox.error(msg);
+            }.bind(this);
+            this.getView().getModel().setUseBatch(true);
+            var that = this;
+            this.getView().getModel().setDeferredGroups(["upload"]);
+            var mParam = { groupId: "upload", success: fnSuccess, error: fnError };
+            this._setColumnInfoForTable();
+            var oTable = this.getView().byId("resultTable");
+            var IsUpdate = false
+            if (oTable.getItems().length > 0) {
+                IsUpdate = true;
+            }
+            exData.every(function (oEntry, index) {
+                if (that.validateExcelData(oEntry, index)) {
+                    if (IsUpdate) {
+                        var sPath = that.getPathForSelectedRow(oEntry, true);
+                        that.getView().getModel().update(sPath, oEntry, mParam);
+                    } else {
+                        that.getView().getModel().create('/' + sTable, oEntry, mParam);
+                    }
+                    return true;
+                }
+                else {
+                    that.getView().getModel().resetChanges(undefined, true);
+                    return false;
+                }
+            });
+            if (!this.excelValidationMessage) {
+                this.getView().getModel().submitChanges(mParam);
+            } else {
+                MessageBox.error(that.excelValidationMessage);
+            }
+
+        },
+        _setColumnInfoForTable: function () {
+            this.tableColumnDataType = [];
+            var that = this;
+            var oTable = this.byId("resultTable");
+            if (oTable.getAggregation("items").length > 0) {
+                oTable.getAggregation("items")[0].getAggregation("cells").forEach(function (cell) {
+                    var datatype = cell.getAggregation("items")[0].getAggregation("customData")[0].getProperty("value");
+                    var name = cell.getAggregation("items")[0].getAggregation("customData")[0].getProperty("key");
+                    that.tableColumnDataType[name] = datatype;
+                });
+            } else {
+                oTable.getAggregation("columns").forEach(function (column) {
+                    var datatype = column.getAggregation("header").getAggregation("tooltip").split(":")[1].trim();
+                    var name = column.getAggregation("header").getProperty("text");
+                    that.tableColumnDataType[name] = datatype;
+                });
+            }
+
+        },
+        validateExcelData: function (row, rowNumber) {
+            this.excelValidationMessage = "";
+            var that = this;
+            var bret = true;
+            Object.keys(row).every((key, index) => {
+                let column = row[key];
+                if (that.tableColumnDataType[key] === "Integer") {
+                    if (column.toString().includes(".") ||
+                        isNaN(column)) {
+                        that.excelValidationMessage = "Invalid value provided for data type Integer for column " + key + " in row " + (++rowNumber);
+                        bret = false;
+                        return false;
+                    }
+                    else {
+                        column = parseInt(column, 10);
+                    }
+                }
+                if (that.tableColumnDataType[key] === "Decimal") {
+                    if (!(column.includes(".")) ||
+                        isNaN(column)) {
+                        that.excelValidationMessage = "Invalid value provided for data type Decimal for column " + key + " in row " + (++rowNumber);
+                        bret = false;
+                        return false;
+                    }
+                }
+                return true;
+            });
+            return bret;
+        },
+        onCancelUpload: function () {
+            this.byId("idFileUploader").setValue("");
+            this.oUploadExcelDialog.close();
+        },
+        readData: function (file) {
+            var excelData = {},
+                oModel = this.getView().getModel("excelDataModel");
+            if (file && window.FileReader) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var data = e.target.result;
+                    var workbook = XLSX.read(data, {
+                        type: "binary",
+                        cellDates: true,
+                        dateNF: 'dd-mm-yyyy;@'
+                    });
+                    excelData = XLSX.utils.sheet_to_row_object_array(workbook.Sheets[workbook.SheetNames[0]], {
+                        raw: false
+                    });
+                    oModel.setData(excelData);
+                }
+                reader.readAsBinaryString(file);
+            }
+        },
+        // Delete entry
+        onDelete_: function () {
+            // Assuming you have a reference to your table and model
+            var oTable = this.byId("resultTable");
+            var oModel = oTable.getModel();
+
+            // Get the selected row
+            var oSelectedRow = oTable.getSelectedItem();
+            if (!oSelectedRow) {
+                MessageToast.show("Please select a record first!");
+                return;
+            }
+
+            // Check if a row is selected
+            if (oSelectedRow) {
+                // Get the binding context for the selected row
+                var oBindingContext = oSelectedRow.getBindingContext("viewTableModel");
+                var object = oBindingContext.getObject();
+                //  object.Deletion_IND
+                // Get the path of the selected row
+                var sPath = oBindingContext.getPath();
+                var that = this;
+                // Confirm deletion with the user (optional)
+                if (confirm("Do you want to delete this record?")) {
+                    // Delete the record by sending a DELETE request to the OData service
+                    //oModel.getProperty(sPath).HADES_RECORD_MODE = 'D';
+                    var oData = oModel.getData();
+
+
+                    //that.onSaveDelete(sPath,oModel.getProperty(sPath));
+                    oModel.remove(sPath, {
+                        success: function () {
+                            // Successful deletion
+                            alert("Record deleted successfully.");
+
+                            // Refresh the model or rebind the table to reflect the changes
+                            oTable.getBinding("items").refresh();
+                        },
+                        error: function (oError) {
+                            // Handle deletion error
+                            console.error("Error deleting record:", oError);
+                        }
+                    });
+                }
+            } else {
+                alert("No row selected. Please select a row to delete.");
+            }
+        },
+
+        onPressViewSettings: function () {
+            var sTable = this.getSelectedTable(),
+                aRequiredColumns = this.getRequiredColumns(this, sTable);
+            this.getView().setModel(new JSONModel(aRequiredColumns), "tabColumns");
+            if (!this.oViewSettingsDialog) {
+                this.oViewSettingsDialog = sap.ui.xmlfragment(this.getView().getId(),
+                    "hades_ui5.fragments.ViewSettings", this);
+                this.getView().addDependent(this.oViewSettingsDialog);
+            }
+            this.oViewSettingsDialog.open();
+        },
+
+        handleViewSettingsConfirm: function (oEvent) {
+            var oVS = this.byId("idViewSettingsDialog"),
+                oTable,
+                mParams = oEvent.getParameters(),
+                sPath,
+                desc, aSorter = [];
+            sPath = mParams.sortItem.getKey();
+            desc = mParams.sortDescending;
+
+            var sTable = this.byId("resultTable");
+            var oBinding = sTable.getBinding("items");
+            aSorter.push(new sap.ui.model.Sorter(sPath, desc))
+            oBinding.sort(aSorter)
+            // this.getView().setModel(new JSONModel({
+            //     prop : oVS.getSelectedSortItem().getKey(),
+            //     desc: oVS.getSortDescending()
+            // }), "vsmodel");
+            // this.onChangeTable();
+        },
+
+        // Reset any unsaved changes
+        onResetChanges: function () {
+            var that = this;
+            if (!this.onCancelDialog) {
+                this.onCancelDialog = new Dialog({
+                    title: "Confirmation",
+                    type: "Message",
+                    content: [
+                        new Text({
+                            text: "Do you want to reset the changes"
+                        })
+                    ],
+                    beginButton: new Button({
+                        text: "Reset",
+                        type: "Emphasized",
+                        press: function () {
+                            that._bTechnicalErrors = false;
+                            BaseController.technicalerror = false;
+                            that._setUIChanges(false);
+                            that.onChangeTable();
+                            // If there were technical errors, cancelling changes resets them.
+
+                            that.onCancelDialog.close();
+                        }
+                    }),
+                    endButton: new Button({
+                        text: "Close",
+                        press: function () {
+                            that.onCancelDialog.close();
+                        }
+                    })
+                })
+            }
+            this.onCancelDialog.open();
+        },
+
+        onAfterRendering: function () {
+            this.setDefaultTable();
+            //    this.setEnvironmentLabel();
+        },
+
+        // setEnvironmentLabel: function () {
+        //     try {
+        //         //Here we try to fetch the current environment
+        //         //If this works, then we display it in the front end, below the application title
+
+        //         const currentURLString = window.location.href;
+        //         const currentURLStringWithoutHttps = currentURLString.replace('https://', '');
+
+        //         const locationToCheckAsmlHanaApp = currentURLStringWithoutHttps.indexOf("asmlhanaapp");
+        //         const locationToCheckDataAnalytics = currentURLStringWithoutHttps.indexOf("dataanalytics");
+
+        //         if (locationToCheckAsmlHanaApp > -1) {
+        //             environment = currentURLStringWithoutHttps.substring(locationToCheckAsmlHanaApp + 11, locationToCheckAsmlHanaApp + 14);
+        //         } else if (locationToCheckDataAnalytics > -1) {
+        //             if (locationToCheckDataAnalytics === 0) {
+        //                 environment = 'prd';
+        //             } else {
+        //                 environment = currentURLStringWithoutHttps.substring(locationToCheckDataAnalytics - 4, locationToCheckDataAnalytics - 1);
+        //             }
+        //         } else {
+        //             environment = 'Local';
+        //         }
+
+        //         this.getView().setModel(new JSONModel({ environment: environment.toUpperCase() }), "EnvironmentModel");
+        //         this.getView().byId("environmentLabel").addStyleClass(environment === 'prd' ? 'environmentTitleRed' : 'environmentTitle');
+        //     }
+        //     catch (error) {
+        //         //Do nothing with this error, other then log that the environment could not be determined.
+        //         console.log("Environment could not be determined.");
+        //     }
+        // },
+
+        setDefaultTable: function () {
+            //This code is used for the default table parameter, which can be supplied in this format:
+            //https://port8080-workspaces-ws-2s7px.eu20.applicationstudio.cloud.sap/index.html?hadesTable=Test%20table
+            try {
+                const tableDropdown = this.getView().byId("cbAvailableTables");
+                tableDropdown.getBinding("items").attachDataReceived((oEvent) => {
+                    const urlParams = new URLSearchParams(window.location.href);
+                    const hadesTable = urlParams.get("hadesTable");
+                    const receivedData = oEvent.getParameter("data");
+                    console.log(receivedData);
+                    let defaultTableSet = false;
+
+                    if (receivedData?.results?.length === 0) {
+                        MessageBox.warning("No HADES authorizations have been found, please make sure to request the respective HADES IAM role");
+                    }
+
+                    else {
+                        receivedData?.results?.forEach(scopeRecord => {
+                            if (scopeRecord.Table === hadesTable) {
+                                tableDropdown.setSelectedKey(hadesTable);
+                                this.onChangeTable();
+                                defaultTableSet = true;
+                            }
+                        });
+                    }
+
+                    if (!defaultTableSet && !!hadesTable) {
+                        MessageBox.warning("No default HADES table was set, even though parameter was supplied.\n Most likely this was due to insufficient authorization.");
+                    }
+                });
+            }
+            catch (error) {
+                //Do not do anything with it cause its additional, non important information.
+            }
+        },
+
+        /* =========================================================== */
+        /*           begin: event handlers                             */
+        /* =========================================================== */
+
+        //Helper function to get required columns based on the metadata of the OData service
+        getRequiredColumns: function (oController, sTable) {
+
+            var RequiredColumns = [];
+            var oMetaData = oController.getModel("hadesModel").getServiceMetadata();
+            for (var i = 0; i < oMetaData.dataServices.schema.length; i++) {
+                var oEntityType = oMetaData.dataServices.schema[i].entityType;
+                var oAnnotations = oMetaData.dataServices.schema[i].annotations;
+                if (oEntityType.length > 0) {
+                    for (var j = 0; j < oMetaData.dataServices.schema[i].entityType.length; j++) {
+                        if (oMetaData.dataServices.schema[i].entityType[j].name === sTable) {
+                            //Get all the properties
+                            for (var h = 0; h < oMetaData.dataServices.schema[i].entityType[j].property.length; h++) {
+                                var oProperty = oMetaData.dataServices.schema[i].entityType[j].property[h],
+                                    sType = oProperty.type,
+                                    iMaxLength = null,
+                                    sUType;
+
+                                if (sType === "Edm.String") {
+                                    iMaxLength = oProperty.maxLength;
+                                    sUType = "String"
+                                }
+                                if (sType.includes("Int")) {
+                                    sUType = "Integer"
+                                }
+                                if (sType === "Edm.Decimal") {
+                                    sUType = "Decimal"
+                                }
+                                if (sType.includes("Date")) {
+                                    sUType = "Date"
+                                }
+                                if (sType.includes("DateTimeOffset")) {
+                                    sUType = "Timestamp"
+                                }
+                                RequiredColumns.push({
+                                    Name: oMetaData.dataServices.schema[i].entityType[j].property[h].name,
+                                    Type: sUType,
+                                    Length: iMaxLength,
+                                    visible: true,
+                                    IsKeyField: oMetaData.dataServices.schema[i].entityType[j].property[h].nullable === 'false' ? true : false
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            RequiredColumns.forEach((col) => {
+                oAnnotations.forEach((ann) => {
+                    if (ann.target.includes(sTable + "/" + col.Name)) {
+                        var annotations = ann.annotation;
+                        if (annotations[0].term === "Common.Label") {
+                            col.colLabel = annotations[0].extensions[0].value;
+                        }
+                    }
+                })
+            });
+            return RequiredColumns;
+        },
+
+        //Get selelected table from drop down
+        getSelectedTable: function () {
+            //Check the selected output table
+            return this.getView().byId("cbAvailableTables").getSelectedKey();
+        },
+        getSelectedTableText: function () {
+            //Check the selected output table
+            return this.getView().byId("cbAvailableTables").getValue();
+        },
+
+        onTableUpdateStart: function (oEvent) {
+            if (oEvent.getParameter("reason") === "growing") {
+                this._page = this._page + 1;
+            }
+        },
+        onLoadNextRestoreItems: function () {
+            this._respage = this._respage + 1;
+            var sPath = "/" + this.sSelectedTable;
+            var oModel = this.getView().getModel("restoreTableDialog");
+            var aData = oModel.getData();
+            var skiptoken = this._respage * 50;
+            var totalRec = this.getView().getModel("rescountModel").getProperty("/count");
+            var top = (totalRec - skiptoken) > 50 ? 50 : (totalRec - skiptoken);
+            top = top < 1 ? 0 : top;
+            var oFilter = this.oResFilter || [];
+            if (oFilter.length > 0) {
+                var zfilter = oFilter.slice();
+                zfilter.push(new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.EQ, "D"));
+            } else {
+                var zfilter = [new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.EQ, "D")];
+            }
+            this.getView().getModel('hadesModel').read(sPath, {
+                urlParameters: {
+                    $top: top,
+                    $skiptoken: skiptoken
+                },
+                filters: zfilter,
+                success: function (res) {
+                    res.results.forEach(function (item) {
+                        item.IsLineEdit = false;
+                        item.IsLineCreate = false;
+                        aData.push(item);
+                    });
+                    oModel.setData(aData);
+                    var currRec = 50 + skiptoken;
+
+                    if (currRec >= totalRec) {
+                        currRec = totalRec;
+                        this.getView().getModel("rescountModel").setProperty("/enableNext", false);
+                    }
+                    this.getView().getModel("rescountModel").setProperty("/currCount", currRec);
+                }.bind(this)
+            });
+        },
+        onLoadNextItems: function () {
+            this._page = this._page + 1;
+            var sPath = "/" + this.sSelectedTable;
+            var oModel = this.getView().getModel("viewTableModel");
+            var aData = oModel.getData();
+            var skiptoken = this._page * 50;
+            var totalRec = this.getView().getModel("countModel").getProperty("/count");
+            var top = (totalRec - skiptoken) > 50 ? 50 : (totalRec - skiptoken)
+            top = top < 1 ? 0 : top;
+            var oFilter = this.oFilter || [];
+            this.getView().getModel('hadesModel').read(sPath, {
+                urlParameters: {
+                    $top: top,
+                    $skiptoken: skiptoken
+                },
+                filters: oFilter,
+                success: function (res) {
+                    res.results.forEach(function (item) {
+                        item.IsLineEdit = false;
+                        item.IsLineCreate = false;
+                        aData.push(item);
+                    });
+                    oModel.setData(aData);
+                    var currRec = 50 + skiptoken;
+
+                    if (currRec >= totalRec) {
+                        currRec = totalRec;
+                        this.getView().getModel("countModel").setProperty("/enableNext", false);
+                    }
+                    this.getView().getModel("countModel").setProperty("/currCount", currRec);
+                }.bind(this)
+            });
+        },
+        _getFilterArray: function (param, filteritem) {
+            var aFilter = [];
+            if (filteritem) {
+
+            } else {
+                var sTable = this.getSelectedTable(),
+                    aRequiredColumns = this.getRequiredColumns(this, sTable);
+                this.getView().setModel(new JSONModel(aRequiredColumns), "tabColumns");
+
+                aRequiredColumns.forEach(function (column) {
+                    if (column.Type === "String") {
+                        aFilter.push(
+                            new sap.ui.model.Filter(column.Name, sap.ui.model.FilterOperator.Contains, param)
+                        );
+                    }
+                });
+            }
+            var oFilter = new sap.ui.model.Filter(
+                aFilter,
+                false
+            );
+            var zfilter = [oFilter];
+            return zfilter;
+        },
+        handleWideSearch: function (oEvent) {
+            var param = oEvent.getParameter("query");
+            var afilter = this._getFilterArray(param);
+            this.oFilter = afilter;
+            this._page = 0;
+            this.getTableData(afilter, "50");
+        },
+        getTableData: function (aFilter, top) {
+            var sPath = "/" + this.sSelectedTable;
+            var oModel = this.getView().getModel("viewTableModel");
+            var aData = [];
+            var zfilter = aFilter.slice();
+            zfilter.push(new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.NE, "D"));
+            this.getView().getModel('hadesModel').read(sPath, {
+                urlParameters: {
+                    $top: top
+                },
+                filters: zfilter,
+                success: function (res) {
+                    res.results.forEach(function (item) {
+                        item.IsLineEdit = false;
+                        item.IsLineCreate = false;
+                        aData.push(item);
+                    });
+                    oModel.setData(aData);
+
+                }.bind(this)
+            });
+            this._getDataCount(sPath, aFilter);
+        },
+        _getDataCount: function (sPath, aFilter) {
+            if (aFilter.length > 0) {
+                var zfilter = aFilter.slice();
+                zfilter.push(new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.EQ, "D"));
+            } else {
+                var zfilter = [new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.EQ, "D")];
+            }
+            this.getView().getModel('hadesModel').read(sPath + "/$count", {
+                filters: aFilter,
+                success: function (res) {
+                    this.getView().setModel(new JSONModel({
+                        count: res,
+                    }), "countModel");
+                    this.getView().getModel('hadesModel').read(sPath + "/$count", {
+                        filters: zfilter,
+                        success: function (res) {
+                            var oModel = this.getView().getModel("countModel");
+                            var oData = oModel.getData();
+                            var actCount = oData.count - res;
+                            var currCount = actCount < 50 ? actCount : 50;
+                            var enableNext = actCount > 50 ? true : false;
+                            oData.currCount = currCount;
+                            oData.count = actCount;
+                            oData.enableNext = enableNext;
+                            oModel.setData(oData)
+                        }.bind(this)
+                    });
+                }.bind(this)
+            });
+
+        },
+
+        getRestoreTableData: function (aFilter, top) {
+            var sPath = "/" + this.sSelectedTable;
+            var oModel = this.getView().getModel("restoreTableDialog");
+            var aData = [];
+            var zfilter = aFilter.slice();
+            zfilter.push(new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.EQ, "D"));
+            this.getView().getModel('hadesModel').read(sPath, {
+                urlParameters: {
+                    $top: top
+                },
+                filters: zfilter,
+                success: function (res) {
+                    res.results.forEach(function (item) {
+                        item.IsLineEdit = false;
+                        item.IsLineCreate = false;
+                        aData.push(item);
+                    });
+                    oModel.setData(aData);
+
+                }.bind(this)
+            });
+            this._getRestoreDataCount(sPath, aFilter);
+        },
+
+        _getRestoreDataCount: function (sPath, aFilter) {
+            if (aFilter.length > 0) {
+                var zfilter = aFilter.slice();
+                zfilter.push(new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.EQ, "D"));
+            } else {
+                var zfilter = [new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.EQ, "D")];
+            }
+            this.getView().getModel('hadesModel').read(sPath + "/$count", {
+                filters: zfilter,
+                success: function (res) {
+                    this.getView().setModel(new JSONModel({
+                        count: res,
+                    }), "rescountModel");
+                    var oModel = this.getView().getModel("rescountModel");
+                    var oData = oModel.getData();
+                    var actCount = res;
+                    var currCount = actCount < 50 ? actCount : 50;
+                    var enableNext = actCount > 50 ? true : false;
+                    oData.currCount = currCount;
+                    oData.count = actCount;
+                    oData.enableNext = enableNext;
+                    oModel.setData(oData)
+                }.bind(this)
+            });
+
+
+        },
+        initSmartFilterBar: function (sTable) {
+            var oBox = this.byId("idSmartFilterBarVBox");
+            oBox.removeAllItems();
+            var that = this;
+            var oSmarfb = new sap.ui.comp.smartfilterbar.SmartFilterBar({
+                entitySet: sTable,
+                showClearOnFB: true,
+                search: that.onSearchSmfb.bind(that)
+            });
+            oBox.addItem(oSmarfb);
+        },
+        onSearchSmfb: function (oEvent) {
+            var aFilter = oEvent.getSource().getFilters();
+            this.oFilter = aFilter;
+            this.getTableData(aFilter, "50");
+        },
+        initRestoreSmartFilterBar: function (sTable) {
+            var oBox = this.byId("idRestoreSmartFilterBarVBox");
+            oBox.removeAllItems();
+            var that = this;
+            var oSmarfb = new sap.ui.comp.smartfilterbar.SmartFilterBar({
+                entitySet: sTable,
+                showClearOnFB: true,
+                search: that.onRestoreSearchSmfb.bind(that)
+            });
+            oBox.addItem(oSmarfb);
+        },
+        onRestoreSearchSmfb: function (oEvent) {
+            var aFilter = oEvent.getSource().getFilters();
+            this.oResFilter = aFilter;
+            this.getRestoreTableData(aFilter, "50");
+        },
+        onCancelVisCol: function () {
+            this.oTabColVisibilDialog.close();
+            this.oTabColVisibilDialog.destroy();
+            this.oTabColVisibilDialog = null;
+        },
+        onPressColVisibility: function () {
+            if (!this.oTabColVisibilDialog) {
+                this.oTabColVisibilDialog = new sap.ui.xmlfragment(this.getView().getId(), "hades_ui5.fragments.ColVisibility", this)
+                this.getView().addDependent(this.oTabColVisibilDialog);
+            }
+            this.oTabColVisibilDialog.open();
+            var tab = this.byId("idColVibleTab");
+            var sTable = this.getSelectedTable();
+            var RequiredColumns = this.getRequiredColumns(this, sTable);
+
+            this.getView().setModel(new JSONModel({
+                result: RequiredColumns
+            }), "colVisibilityModel");
+            var oTemplate = new sap.m.ColumnListItem({
+                cells:
+                    new sap.m.Text({
+                        text: "{colVisibilityModel>Name}"
+                    })
+            });
+            var col = new sap.m.Column({
+                header: new sap.m.Label({ text: "Column" })
+            });
+            tab.addColumn(col);
+            tab.bindAggregation("items", {
+                path: "colVisibilityModel>/result",
+                template: oTemplate
+                // length: 10000
+            });
+            var visibleColumn = this.getMainTabVisColumns();
+            tab.getItems().forEach(function (item) {
+                var object = item.getBindingContext("colVisibilityModel").getObject();
+                if (visibleColumn.includes(object.Name)) {
+                    tab.setSelectedItem(item);
+                }
+            });
+        },
+        getMainTabVisColumns: function () {
+            var oTab = this.byId("resultTable");
+            var cols = oTab.getAggregation("columns");
+            var aVisibleColumn = [];
+            cols.forEach(function (col) {
+                if (col.getVisible()) {
+                    aVisibleColumn.push(col.getId())
+                }
+            });
+            return aVisibleColumn;
+        },
+        onConfirmColVisible: function () {
+            var oTable = this.byId("idColVibleTab");
+            var aSelected = oTable.getSelectedItems();
+            var aVisibleColumn = [];
+            aSelected.forEach(function (item) {
+                var object = item.getBindingContext("colVisibilityModel").getObject();
+                aVisibleColumn.push(object.Name);
+            });
+            this.aVisibleColumn = aVisibleColumn;
+            this.currColTable = this.getSelectedTable();
+            this.changeTabColVisible(aVisibleColumn);
+            this.onCancelVisCol();
+        },
+        changeTabColVisible: function (aVisibleColumn) {
+            var oTab = this.byId("resultTable");
+            var cols = oTab.getAggregation("columns");
+            cols.forEach(function (col) {
+                if (aVisibleColumn.includes(col.getId())) {
+                    col.setVisible(true);
+                } else {
+                    col.setVisible(false);
+                }
+            });
+        },
+        readTableConfig: function () {
+            return new Promise((resolve, reject) => {
+                var sTable = this.getSelectedTableText();
+                this.getView().getModel('hadesModel').read("/HDI_HADES_T_HADES_TABLE_COLUMN_CONFIG", {
+                    filters: [new sap.ui.model.Filter("TABLE_NAME", sap.ui.model.FilterOperator.EQ, sTable)],
+                    success: (oRes) => {
+                        this.getView().setModel(new JSONModel(oRes.results), "tableConfig");
+                        resolve();
+                    },
+                    error: function () {
+                        resolve();
+                    },
+                });
+
+            });
+        },
+        // Method to view list of tables in dropdown
+        onChangeTable: function () {
+            //Update required columns
+            var sTable = this.getSelectedTable(),
+                RequiredColumns = this.getRequiredColumns(this, sTable);
+            //var query = "?tabName=" + sTable;
+            //window.history.pushState({},'',query);
+            // var url = new URL(window.location);
+            // url.searchParams.set("tabName", sTable);
+            // window.history.pushState({}, '', url);
+
+            this.sSelectedTable = this.getSelectedTable();
+            this.initSmartFilterBar(sTable);
+            var oTable = this.getView().byId("resultTable");
+            this._page = 0;
+            oTable.destroyColumns();
+            this.oFilter = [];
+            this.getView().byId("idSearchField").setValue("");
+            this.getView().byId("idToolbarNextBtn").setVisible(true);
+
+            this.readTableConfig().then(() => {
+                var tableconfig = this.getView().getModel("tableConfig")?.getData();
+                if (tableconfig) {
+                    RequiredColumns.forEach((column) => {
+                        let sCol = tableconfig.find(col => col.COLUMN_NAME === column.Name);
+                        if (sCol) {
+                            let editable = sCol.VISIBILITY_READ_ONLY_IND === "YES" ? true : false;
+                            column.editable = editable;
+                        } else {
+                            column.editable = false;
+                        }
+                    });
+                }
+
+                for (i = 0; i < RequiredColumns.length; i++) {
+                    var oColumn;
+                    if (RequiredColumns[i].Name === 'HADES_MODIFIED_ON'
+                        || RequiredColumns[i].Name === 'HADES_CREATED_ON'
+                        || RequiredColumns[i].Name === 'HADES_CREATED_BY'
+                        || RequiredColumns[i].Name === 'HADES_MODIFIED_BY'
+                        || RequiredColumns[i].Name === 'HADES_RECORD_MODE') {
+                        oColumn = new sap.m.Column(RequiredColumns[i].Name, {
+                            width: "1em",
+                            visible: false,
+                            header: new sap.m.Label({
+                                text: RequiredColumns[i].IsKeyField ? (RequiredColumns[i].Name + "*") : RequiredColumns[i].Name,
+                                tooltip: RequiredColumns[i].colLabel ? "Desc: " + RequiredColumns[i].colLabel + ";" + " Data Type: " + RequiredColumns[i].Type : " Data Type: " + RequiredColumns[i].Type
+                            })
+                        });
+                    }
+                    else {
+                        oColumn = new sap.m.Column(RequiredColumns[i].Name, {
+                            width: "1em",
+                            header: new sap.m.Label({
+                                text: RequiredColumns[i].IsKeyField ? (RequiredColumns[i].Name + "*") : RequiredColumns[i].Name,
+                                tooltip: RequiredColumns[i].colLabel ? "Desc: " + RequiredColumns[i].colLabel + ";" + " Data Type: " + RequiredColumns[i].Type : " Data Type: " + RequiredColumns[i].Type
+                            })
+                        });
+                        oColumn.addCustomData(new CustomData({
+                            key: "key" + i,
+                            value: RequiredColumns[i].IsKeyField
+                        }));
+                    }
+                    oTable.addColumn(oColumn);
+
+                }
+
+                this.getView().setModel(new JSONModel({}), "util");
+                var that = this, sPath, vsdata;
+                sPath = "/" + sTable;
+                var vsmodel = this.getView().getModel("vsmodel");
+                if (vsmodel) {
+                    vsdata = vsmodel.getData();
+                }
+                if (vsdata) {
+                    sPath = sPath + "?$orderby=" + vsdata.prop + vsdata.desc ? "desc" : "asc";
+                }
+                this._getDataCount(sPath, []);
+                // sPath = sPath + "?$top=100&$skiptoken=" + ( this._page * 100 );
+                // sPath = sPath + "?$top=20";
+                this.getView().getModel('hadesModel').read(sPath, {
+                    urlParameters: {
+                        $top: "50"
+                    },
+                    filters: [new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.NE, "D")],
+                    success: function (res) {
+                        res.results = res.results.sort((a, b) =>
+                            (a.HADES_MODIFIED_ON < b.HADES_MODIFIED_ON) ? 1 : (b.HADES_MODIFIED_ON < a.HADES_MODIFIED_ON) ? -1 : 0)
+
+                        res.results.forEach(function (item) {
+                            item.IsLineEdit = false;
+                            item.IsLineCreate = false;
+                        })
+                        this.getView().setModel(new JSONModel(res.results), "viewTableModel");
+
+                        var item = new sap.m.ColumnListItem({
+                            cells: RequiredColumns.map(function (column) {
+                                var  dlink;
+                                const sreg = /^(https?):\/\/[^\s/$.?#].[^\s]*$/i;
+                                if (column.Type === "Date") {
+                                    var dinput = new sap.m.DatePicker({
+                                        value: {
+                                            path: "viewTableModel>" + column.Name,
+                                            type: "sap.ui.model.type.Date",
+                                            formatOptions: {
+                                                UTC: true
+                                            }
+                                        }
+                                    });
+                                } else {
+                                    var dinput = new sap.m.Input({
+                                        value: "{viewTableModel>" + column.Name + "}",
+                                        change: that.onChangeNumber.bind(that)
+                                    });
+                                }
+                                dinput.bindProperty("visible", {
+                                    parts: [
+                                        { path: "viewTableModel>IsLineEdit" },
+                                        { path: "viewTableModel>IsLineCreate" },
+                                        { value: column.IsKeyField || false },
+                                        { value: column.editable || false },
+                                        { path: "util>/data" }
+                                    ],
+                                    formatter: function (IsLineEdit, IsLineCreate, IsKeyField, IsEditable) {
+
+                                        if (IsLineEdit) {
+                                            if (IsKeyField)
+                                                return false;
+                                            else if (IsEditable)
+                                                return false;
+                                            else return true;
+                                        }
+                                        else if (IsLineCreate) {
+                                            return true;
+                                        }
+                                        else {
+                                            return false;
+                                        }
+                                    }
+                                });
+                                dinput.addCustomData(new CustomData({
+                                    key: column.Name,
+                                    value: column.Type
+                                }));
+                                dinput.addCustomData(new CustomData({
+                                    key: column.Name,
+                                    value: column.IsKeyField
+                                }));
+                                
+                                if (column.Name === "HADES_MODIFIED_ON" || column.Name === "HADES_CREATED_ON") {
+                                    var dtext = new sap.m.Text({
+                                        text: "{path: 'viewTableModel>" + column.Name +
+                                            "',type:'sap.ui.model.type.DateTime', formatOptions:{ pattern: 'yyyy-MM-dd HH:mm:ss', style:'short', UTC: true }}"
+                                    });
+                                }
+                                else if (column.Type === "Date") {
+                                    var dtext = new sap.m.Text({
+                                        text: "{path: 'viewTableModel>" + column.Name +
+                                            "',type:'sap.ui.model.type.Date',formatOptions:{ pattern: 'yyyy-MM-dd', style:'short' }}"
+                                    });
+                                }
+                                else {
+                                    dlink = new sap.m.Link({
+                                            text: "{viewTableModel>" + column.Name + "}",
+                                            press: function(oEvent){
+                                                var sstext = oEvent.getSource().getProperty("text");
+                                                sap.m.URLHelper.redirect(sstext, true);
+                                            }
+                                        });
+
+                                      var  dtext = new sap.m.Text({
+                                            text: "{viewTableModel>" + column.Name + "}"
+                                        });
+                                    
+                                }
+                                if (column.Name !== 'HADES_MODIFIED_ON'
+                                    && column.Name !== 'HADES_CREATED_ON'
+                                    && column.Name !== 'HADES_CREATED_BY'
+                                    && column.Name !== 'HADES_MODIFIED_BY'
+                                    && column.Name !== 'HADES_RECORD_MODE') {
+
+
+                                    dtext.bindProperty("visible", {
+                                        parts: [
+                                            { path: "viewTableModel>IsLineEdit" },
+                                            { path: "viewTableModel>IsLineCreate" },
+                                            { value: column.IsKeyField || false },
+                                            { value: column.editable || false },
+                                            { path: "util>/data" },
+                                            { path: "viewTableModel>" + column.Name }
+                                        ],
+                                        formatter: function (IsLineEdit, IsLineCreate, IsKeyField, IsEditable, sdata, sText) {
+
+                                            if(sreg.test(sText)){
+                                                return false;
+                                            }
+
+                                            if (IsEditable && !IsLineCreate) {
+                                                return true;
+                                            }
+                                            else if (IsKeyField && !IsLineCreate) {
+                                                return true;
+                                            }
+                                            else if (IsLineEdit || IsLineCreate) {
+                                                return false;
+                                            }
+                                            else {
+                                                return true;
+                                            }
+                                        }
+                                    });
+
+                                    dlink.bindProperty("visible", {
+                                        parts: [
+                                            { path: "viewTableModel>IsLineEdit" },
+                                            { path: "viewTableModel>IsLineCreate" },
+                                            { value: column.IsKeyField || false },
+                                            { value: column.editable || false },
+                                            { path: "util>/data" },
+                                            { path: "viewTableModel>" + column.Name }
+                                        ],
+                                        formatter: function (IsLineEdit, IsLineCreate, IsKeyField, IsEditable, sdata, sText) {
+
+                                            if(!sreg.test(sText)){
+                                                return false;
+                                            }
+                                            
+                                            if (IsEditable && !IsLineCreate) {
+                                                return true;
+                                            }
+                                            else if (IsKeyField && !IsLineCreate) {
+                                                return true;
+                                            }
+                                            else if (IsLineEdit || IsLineCreate) {
+                                                return false;
+                                            }
+                                            else {
+                                                return true;
+                                            }
+                                        }
+                                    });
+                                }
+                                dtext?.addCustomData(new CustomData({
+                                    key: column.Name,
+                                    value: column.IsKeyField
+                                }));
+                                dlink?.addCustomData(new CustomData({
+                                    key: column.Name,
+                                    value: column.IsKeyField
+                                }));
+                                if (column.Name === 'HADES_MODIFIED_ON'
+                                    || column.Name === 'HADES_CREATED_ON'
+                                    || column.Name === 'HADES_CREATED_BY'
+                                    || column.Name === 'HADES_MODIFIED_BY'
+                                    || column.Name === 'HADES_RECORD_MODE') {
+                                    return new sap.m.VBox({
+                                        items: [
+                                            dtext
+                                        ]
+                                    })
+                                } else {
+                                    return new sap.m.VBox({
+                                        items: [
+                                            dinput, dtext, dlink
+                                        ]
+                                    })
+                                }
+                            })
+                        })
+                        //  visible: 
+                        //  "{parts:[ 'IsLineEdit'," + 
+                        //  column.IsKeyField + 
+                        //  ",'util>/data'], formatter: '.getTextVisible'}"
+                        oTable.bindAggregation("items", {
+                            path: "viewTableModel>/",
+                            template: item
+                            // length: 10000
+                        });
+                    }.bind(this)
+                });
+                this.getOwnerComponent().getRouter().navTo("home", {
+                    "?query": {
+                        tabName: sTable
+                    }
+                });
+                if (this.sSelectedTable !== this.currColTable) {
+                    this.currColTable = this.sSelectedTable;
+                    this.aVisibleColumn = [];
+                }
+                else {
+                    if (this.aVisibleColumn.length > 0) {
+                        this.changeTabColVisible(this.aVisibleColumn);
+                    }
+                }
+
+                return this.byId("resultTable");
+            });
+        },
+        _validateUrl: function(sText){
+          
+          return sreg.test(sText);
+        },
+        getTextVisible: function (a, f, h,) {
+            return false;
+        },
+        onPressRestore: function () {
+            this.getView().setModel(new JSONModel({
+                enableResBtn: false
+            }), "restore");
+            if (!this.oRestoreDialog) {
+                this.oRestoreDialog = new sap.ui.xmlfragment(this.getView().getId(), "hades_ui5.fragments.RestoreDialog", this)
+                this.getView().addDependent(this.oRestoreDialog);
+            }
+            this.oRestoreDialog.open();
+            this.loadRestoreDialogData();
+
+        },
+        onCancelRestoreDialog: function () {
+            this.oRestoreDialog.close();
+        },
+        onSelectionChangeReTab: function () {
+            if (this.byId("idTableRestoreDialog").getSelectedItems().length > 0) {
+                this.getView().getModel("restore").setProperty("/enableResBtn", true);
+            } else {
+                this.getView().getModel("restore").setProperty("/enableResBtn", false);
+            }
+        },
+        onConfirmRestore: function () {
+            var that = this;
+            if (!this.oRestoreConfirmDialog) {
+                this.oRestoreConfirmDialog = new Dialog({
+                    type: "Message",
+                    title: "Confirm",
+                    content: new Text({ text: "Do you want restore selected records?" }),
+                    beginButton: new Button({
+                        text: "Yes",
+                        type: "Emphasized",
+                        press: that.onConfirmRestoreDialogPress.bind(that)
+                    }),
+                    endButton: new Button({
+                        text: "Cancel",
+                        press: function () {
+                            that.oRestoreConfirmDialog.close();
+                        }
+                    })
+                })
+            }
+            this.oRestoreConfirmDialog.open();
+        },
+        onConfirmRestoreDialogPress: function () {
+            var oSelectedItems = this.byId("idTableRestoreDialog").getSelectedItems();
+            var oModel = this.getView().getModel();
+            var that = this;
+            oModel.setUseBatch(true);
+            oModel.setDeferredGroups(["merestore"]);
+            var mParam = {
+                groupId: "merestore", success: function () {
+                    MessageToast.show("Records restored");
+                    that.onChangeTable();
+                    that.oRestoreConfirmDialog.close();
+                    that.oRestoreDialog.close();
+                }
+            };
+            oSelectedItems.forEach(function (oSelected) {
+                var object = oSelected.getBindingContext("restoreTableDialog").getObject();
+                let oEntry = Object.assign({}, object);
+                delete oEntry.IsLineEdit;
+                delete oEntry.IsLineCreate;
+                oEntry.HADES_RECORD_MODE = "M";
+                var sPath = that.getPathForSelectedRow(oSelected, false, true);
+                oModel.update(sPath, oEntry, mParam);
+            });
+            oModel.submitChanges(mParam);
+        },
+        loadRestoreDialogData: function () {
+            var sTable = this.getSelectedTable(),
+                RequiredColumns = this.getRequiredColumns(this, sTable);
+            this.sSelectedTable = this.getSelectedTable();
+            this._respage = 0;
+            this._getRestoreDataCount("/" + sTable, []);
+            var oTable = this.getView().byId("idTableRestoreDialog");
+            this.initRestoreSmartFilterBar(this.getSelectedTable());
+            oTable.destroyColumns();
+            var oColumn;
+            for (i = 0; i < RequiredColumns.length; i++) {
+                if (RequiredColumns[i].Name === 'HADES_CREATED_ON'
+                    || RequiredColumns[i].Name === 'HADES_CREATED_BY'
+                    || RequiredColumns[i].Name === 'HADES_RECORD_MODE') {
+                    oColumn = new sap.m.Column({
+                        width: "1em",
+                        visible: false,
+                        header: new sap.m.Label({
+                            text: "HADES_MODIFIED_ON",
+                            tooltip: "Data Type: " + RequiredColumns[i].Type
+                        })
+                    });
+                }
+                else if (RequiredColumns[i].Name === 'HADES_MODIFIED_ON') {
+                    oColumn = new sap.m.Column({
+                        width: "1em",
+                        header: new sap.m.Label({
+                            text: "HADES_DELETED_ON",
+                            tooltip: "Data Type: " + RequiredColumns[i].Type
+                        })
+                    });
+                }
+                else if (RequiredColumns[i].Name === 'HADES_MODIFIED_BY') {
+                    oColumn = new sap.m.Column({
+                        width: "1em",
+                        header: new sap.m.Label({
+                            text: "HADES_DELETED_BY",
+                            tooltip: "Data Type: " + RequiredColumns[i].Type
+                        })
+                    });
+                }
+                else {
+                    oColumn = new sap.m.Column({
+                        width: "1em",
+                        header: new sap.m.Label({
+                            text: RequiredColumns[i].IsKeyField ? (RequiredColumns[i].Name + "*") : RequiredColumns[i].Name,
+                            tooltip: "Data Type: " + RequiredColumns[i].Type
+                        })
+                    });
+                    oColumn.addCustomData(new CustomData({
+                        key: "key" + i,
+                        value: RequiredColumns[i].IsKeyField
+                    }));
+                }
+                oTable.addColumn(oColumn);
+            }
+
+            var that = this, sPath, vsdata;
+            sPath = "/" + sTable;
+            this.getView().getModel('hadesModel').read(sPath, {
+
+                filters: [new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.EQ, "D")],
+                urlParameters: {
+                    $top: "50"
+                },
+                success: function (res) {
+                    res.results.forEach(function (item) {
+                        item.IsLineEdit = false;
+                        item.IsLineCreate = false;
+                    })
+                    this.getView().setModel(new JSONModel(res.results), "restoreTableDialog");
+
+                    var item = new sap.m.ColumnListItem({
+                        cells: RequiredColumns.map(function (column) {
+                            if (column.Type === "Date") {
+                                var dinput = new sap.m.DatePicker({
+                                    value: {
+                                        path: "restoreTableDialog>" + column.Name,
+                                        type: "sap.ui.model.type.Date",
+                                        formatOptions: {
+                                            UTC: true
+                                        }
+                                    }
+                                });
+                            } else {
+                                var dinput = new sap.m.Input({
+                                    value: "{restoreTableDialog>" + column.Name + "}",
+                                    change: that.onChangeNumber.bind(that)
+                                });
+                            }
+                            dinput.bindProperty("visible", {
+                                parts: [
+                                    { path: "restoreTableDialog>IsLineEdit" },
+                                    { path: "restoreTableDialog>IsLineCreate" },
+                                    { value: column.IsKeyField },
+                                    { path: "util>/data" }
+                                ],
+                                formatter: function (IsLineEdit, IsLineCreate, IsKeyField) {
+                                    if (IsLineCreate) {
+                                        return true;
+                                    }
+                                    else if (IsLineEdit) {
+                                        if (IsKeyField)
+                                            return false;
+                                        else return true;
+                                    }
+                                    else {
+                                        return false;
+                                    }
+                                }
+                            });
+                            dinput.addCustomData(new CustomData({
+                                key: column.Name,
+                                value: column.Type
+                            }));
+                            dinput.addCustomData(new CustomData({
+                                key: column.Name,
+                                value: column.IsKeyField
+                            }));
+                            if (column.Name === "HADES_MODIFIED_ON") {
+                                var dtext = new sap.m.Text({
+                                    text: "{path: 'restoreTableDialog>" + column.Name +
+                                        "',type:'sap.ui.model.type.DateTime',formatOptions:{ pattern: 'yyyy-MM-dd HH:mm:ss', style:'short', UTC: true }}"
+                                });
+                            }
+                            else if (column.Type === "Date") {
+                                var dtext = new sap.m.Text({
+                                    text: "{path: 'restoreTableDialog>" + column.Name +
+                                        "',type:'sap.ui.model.type.Date',formatOptions:{ pattern: 'yyyy-MM-dd', style:'short' }}"
+                                });
+                            }
+                            else {
+                                var dtext = new sap.m.Text({
+                                    text: "{restoreTableDialog>" + column.Name + "}"
+                                });
+                            }
+
+
+                            dtext.bindProperty("visible", {
+                                parts: [
+                                    { path: "restoreTableDialog>IsLineEdit" },
+                                    { path: "restoreTableDialog>IsLineCreate" },
+                                    { value: column.IsKeyField },
+                                    { path: "util>/data" }
+                                ],
+                                formatter: function (IsLineEdit, IsLineCreate, IsKeyField) {
+                                    if (IsKeyField && !IsLineCreate) {
+                                        return true;
+                                    }
+                                    else if (IsLineEdit || IsLineCreate) {
+                                        return false;
+                                    }
+                                    else {
+                                        return true;
+                                    }
+                                }
+                            });
+                            dtext.addCustomData(new CustomData({
+                                key: column.Name,
+                                value: column.IsKeyField
+                            }));
+                            return new sap.m.VBox({
+                                items: [
+                                    dinput, dtext
+                                ]
+                            })
+                        })
+                    })
+                    //  visible: 
+                    //  "{parts:[ 'IsLineEdit'," + 
+                    //  column.IsKeyField + 
+                    //  ",'util>/data'], formatter: '.getTextVisible'}"
+                    oTable.bindAggregation("items", {
+                        path: "restoreTableDialog>/",
+                        template: item
+                        // length: 10000
+                    });
+                }.bind(this)
+            });
+
+
+        },
+
+        onExportDeleted: function () {
+            var sTable = this.getSelectedTable();
+            // var sPath = "/" + sTable;
+            var sFile = sTable + "_" + "Restore" + "_" + "Deleted" + "_" + "Records" + "_" + new Date().getDate() + "/" + (new Date().getMonth() + 1) + "/" + new Date().getFullYear();
+            var that = this;
+            var oModel = this.getView().getModel("restoreTableDialog");
+            that._exportDataToExcel(oModel, sFile);
+        },
+
+        onExport: function () {
+            // var oData = oModel.getData();
+            var sTable = this.getSelectedTable();
+            var sPath = "/" + sTable;
+            var sFile = sTable + "_" + new Date().getDate() + "/" + (new Date().getMonth() + 1) + "/" + new Date().getFullYear();
+            var that = this;
+            var aFilters = this.oFilter;
+            aFilters.push(new sap.ui.model.Filter("HADES_RECORD_MODE", sap.ui.model.FilterOperator.NE, "D"));
+            this.getView().getModel('hadesModel').read(sPath, {
+                filters: aFilters,
+                success: function (res) {
+                    that.getView().setModel(new JSONModel(res.results), "exportData");
+                    var oModel = that.getView().getModel("exportData");
+                    that._exportDataToExcel(oModel, sFile);
+                }
+            });
+        },
+        _exportDataToExcel: function (oModel, sFile) {
+            var that = this;
+            var oExcelData, oSettings, oSheet;
+            var aCol = this._getTabColForExport();
+            oExcelData = JSON.parse(JSON.stringify(oModel.getProperty("/")), function (key, value) {
+                if (value) {
+                    var pd = new Date(value);
+                    if (!isNaN(pd.getTime()) && value.toString().endsWith("Z") && value.toString().includes("T")) {
+                        value = that.getFormatDate(value)
+                    }
+                }
+                return value;
+            });
+            oSettings = {
+                workbook: {
+                    columns: aCol,
+                    context: {
+                        application: sFile,
+                        title: sFile,
+                        sheetName: sFile
+                    }
+                },
+                fileName: sFile,
+                dataSource: oExcelData
+            };
+            oSheet = new Spreadsheet(oSettings);
+            oSheet.build().then(function () { }).finally(oSheet.destroy());
+        },
+        getFormatDate: function (data) {
+            var df = sap.ui.core.format.DateFormat.getDateTimeInstance({
+                pattern: "yyyy-MM-dd HH:mm:ss",
+                UTC: true
+            });
+            return df.format(new Date(data));
+        },
+        _getTabColForExport: function () {
+            var sTable = this.getSelectedTable(),
+                RequiredColumns = this.getRequiredColumns(this, sTable);
+            var aCol = [];
+            RequiredColumns.forEach(function (column) {
+                aCol.push({
+                    label: column.Name,
+                    property: column.Name
+                });
+            });
+            return aCol;
+        },
+        // Method to view list of schemas in dropdown
+        onChangeSchema: function (oEvent, schema, tabKey) {
+            let sSchemaKey;
+            if (oEvent) {
+                sSchemaKey = oEvent.getParameter("newValue");
+            } else {
+                sSchemaKey = schema;
+            }
+            this.getView().setModel(new JSONModel({}), "hadesTable");
+            this.byId("cbAvailableTables").setSelectedKey("");
+            this.getView().getModel("hadesModel").read("/AuthorizedTables", {
+                filters: [new sap.ui.model.Filter("Schema", sap.ui.model.FilterOperator.EQ, sSchemaKey)],
+                success: function (res) {
+                    let aTabList = [];
+                    res.results.forEach(tab => {
+                        aTabList.push({
+                            Table: tab.Table,
+                            TabScope: tab.Schema + '_' + tab.Table
+                        });
+                    });
+                    this.getView().getModel("hadesTable").setData(aTabList);
+                    if (tabKey) {
+                        this.getView().byId("cbAvailableTables").setSelectedKey(tabKey);
+                        this.onChangeTable();
+                    }
+                }.bind(this)
+            });
+        },
+    });
+});

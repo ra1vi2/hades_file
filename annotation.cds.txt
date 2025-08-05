@@ -1,0 +1,1120 @@
+using HADESService as service from './hades-odata-service';
+
+annotate service.HDI_HADES_T_TABLE1 with @(UI: {SelectionFields: [
+    Field1,
+    Field2,
+    Field3,
+    Field4,
+    Field5
+], });
+
+annotate service.HDI_LISTAPP_T_MATERIALMAPPING with @(UI: {SelectionFields: [
+    Material,
+    Plant,
+    BL,
+    Family,
+    Description
+], });
+
+annotate service.HDI_LISTAPP_T_EONPNLMATERIALMANUALEXCLUSIONS with @(UI: {SelectionFields: [
+    Material,
+    ID,
+    Plant,
+    StorageLocation,
+    OnStockDate,
+    Week,
+    UserId
+], });
+
+annotate service.HDI_LISTAPP_T_CONQFINANCIALFACTORS with @(UI: {SelectionFields: [
+    checkLevel,
+    businessLine,
+    actionGroup,
+    fieldFactory,
+    procTypeASML,
+    materialReturnCode,
+    valuationPriceAboveThreshold,
+    percentage,
+    ValidFrom,
+    ValidTo
+], });
+
+annotate service.HDI_LISTAPP_T_MILESTONE_GENERAL with @(UI: {SelectionFields: [
+    NormalizedMilestone,
+    MilestoneDescription,
+    Department,
+    Active,
+    Waterfall,
+    CtHistory,
+    NormreviewGraphs,
+    ShowWithoutRandomNumber,
+    ClusterNormreview,
+    ProductionSection,
+    ProductionPhase,
+    ProductionCluster,
+    HoursPerDay,
+    ValidFrom,
+    VaidTo,
+    AtimeHrs,
+    ProgressHrs,
+    DisturbancesHrs,
+    CabinCTdays,
+    Comments,
+    MilestoneProjLeader,
+    MilestoneGrpLeader,
+    WorkCenter
+], });
+
+annotate service.HDI_LISTAPP_T_MILESTONETARGETS with @(UI: {SelectionFields: [
+    NormalizedMilestone,
+    Quarter,
+    MachineType,
+    Targetdays,
+    StartDateFrom,
+    StartDateTo,
+    Comments
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_BDA_DEVELOPERS with @(UI: {SelectionFields: [
+    ASMLID,
+    Email,
+    ResponsibleTeam,
+    AccessToHAC,
+    AccessToBAS,
+    AccessToSAC,
+    OnboardedToCompetence,
+    ApprovedBy,
+    DefaultApprover,
+    ActiveUser,
+    IdentityDepartment
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_BDA_TEAMS with @(UI: {SelectionFields: [
+    TeamName,
+    LegacyTeamName,
+    ART,
+    SECTOR,
+    ValueStream,
+    PO,
+    SM,
+    ApplicationLead,
+    SA,
+    GroupLead,
+    BusinessStakeholder,
+    CPO,
+    RTE,
+    MigrationPlannedStartDate,
+    MigrationPlannedEndDate,
+    Comments
+], });
+
+annotate service.HDI_DIAGNOSTICS_T_BTP_APP_EXCEPTIONS with @(UI: {SelectionFields: [
+    SPACENAME,
+    APPNAME
+], });
+
+annotate service.HDI_DIAGNOSTICS_T_CONTAINERS_OBJECTS_USAGE_PIPELINE_CHECKS with @(UI: {SelectionFields: [
+    SCHEMA_NAME,
+    OBJECT_NAME_NA_IF_CHECK_IS_CONTAINER_LEVEL,
+    CHECK_TYPE_WARNING_OR_ERROR,
+    APPROVED_DEPENDENT_SCHEMA_NAME,
+    REFERENCE_PAGE_LINK,
+    CATEGORY,
+    REQ_NO,
+    COMMENTS
+], });
+
+annotate service.HDI_VALUE_TRACKING_T_CITY_COORDINATES with @(UI: {SelectionFields: [
+    CITY,
+    COUNTRYCODE,
+    LATITUDE,
+    LONGITUDE
+], });
+
+annotate service.HDI_NPUC_T_REUSE_EVENTS_CLASSIFICATIONS with @(UI: {SelectionFields: [
+    ZQSOLUT_CODE,
+    ZQMATR_CODE,
+    DETECTION_CODE,
+    EXPECTED_FAILURE_FUNCTIONAL,
+    VALID_MN_CODES_COMBINATION,
+    REUSE_CLASSIFICATION,
+    REASON_FOR_CLASSIFICATION
+], });
+
+annotate service.HDI_QM_TOOL_T_BPC_PLAN_CATEGORY with @(UI: {SelectionFields: [
+    FC_ID,
+    SNAPSHOT_ID,
+    SYSTEM_SALES,
+    SERVICE_SALES,
+    OPTION_SALES,
+    INSTALLATION_SALES,
+    SYSTEM_COST,
+    SERVICE_COST,
+    OPTION_COST,
+    INSTALLATION_COST
+], });
+
+annotate service.HDI_QM_TOOL_T_REV_TOP_DOWN with @(UI: {SelectionFields: [
+    SNAPSHOT_ID,
+    PROFIT_CTR,
+    PERIOD,
+    SYSTEM_SALES,
+    SERVICE_SALES,
+    OPTION_SALES,
+    INSTALLATION_SALES,
+    SYSTEM_COST,
+    SERVICE_COST,
+    OPTION_COST,
+    INSTALLATION_COST
+], });
+
+annotate service.HDI_QM_TOOL_T_FC_ID with @(UI: {SelectionFields: [
+    FC_ID,
+    SNAPSHOT_ID,
+    ITEM_CATEGORY,
+    USER_STATUS,
+    ORDER_TYPE,
+    POD_YYWWD,
+    CRD_YYWWD,
+    DELIVERY_GSD_YYWWD,
+    SHIPMENT_GID_YYWWD,
+    REVDATE_YYWWD,
+    INCOTERM,
+    COMMENTS
+], });
+
+annotate service.HDI_QM_TOOL_T_WBS with @(UI: {SelectionFields: [
+    WBS,
+    SNAPSHOT_ID,
+    START_YYWWD,
+    IRD_YYWWD,
+    FSAT_YYWWD,
+    COMMENTS
+], });
+
+annotate service.HDI_CLS_FI_T_COMPANYCODE_MAPPING with @(UI: {SelectionFields: [
+    CLS_COMPCODE,
+    VALIDFROM,
+    VALIDTO,
+    CSAP_COMPCODE
+], });
+
+annotate service.HDI_FEPM_T_CS_APM_KPIS_AUTOMATION_STATUS with @(UI: {SelectionFields: [
+    APM_ID,
+    Name,
+    KPI_Automation_Status
+], });
+
+annotate service.HDI_MNF_CANVAS_T_QUALIFICATION_LEVEL with @(UI: {SelectionFields: [
+    QUALIFICATION_NAME,
+    HIGH_LEVEL_QUALIFICATION,
+    LOW_LEVEL_QUALIFICATION
+], });
+
+annotate service.HDI_MNF_CANVAS_T_CANVAS_TAGS with @(UI: {SelectionFields: [
+    TAG,
+    TAG_DESCRIPTION
+], });
+
+annotate service.HDI_FEPM_T_CS_MACHINE_PERFORMANCE_CHARACTERISTICS with @(UI: {SelectionFields: [
+    MACHINE,
+    WEEK,
+    CHARACTERISTIC,
+    CHARACTERISTIC_VALUE,
+    COMMENT
+], });
+
+annotate service.HDI_FEPM_T_TMM_CONFIRMATION_STATUS_CODE_DEFA_INCO with @(UI: {SelectionFields: [
+    EVALCODE,
+    DESCRIPTION,
+    DEFA_INCO
+], });
+
+annotate service.HDI_FEPM_T_EUV_SO_ATTRIBUTES with @(UI: {SelectionFields: [
+    ID,
+    SO_TITLE,
+    ACTIVITY,
+    TYPE,
+    IN_SCOPE
+], });
+
+annotate service.HDI_FEPM_T_IB_CAM_MAPPING with @(UI: {SelectionFields: [
+    MODEL,
+    CAB_GENERIC,
+    ARCHITECTUREREVISION,
+    MACHINESPECIFICATION,
+    OVERLAYSPECIFICATION,
+    UID,
+    CAM_COMMERCIALTYPE,
+    CAM_MAINTYPE,
+    CAM_GENERICTYPE,
+    PLATFORM
+], });
+
+annotate service.HDI_FEPM_T_IB_DATE_CORRECTION with @(UI: {SelectionFields: [
+    CORRTYPE,
+    MACHINEID,
+    FROM_DATE,
+    TO_DATE,
+    FUNCTIONAL_LOCATION,
+    SOURCE,
+    MATERIAL
+], });
+
+annotate service.HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_LEGAL_KPI_MANUAL with @(UI: {SelectionFields: [
+    REPORT_TAGS,
+    UOM,
+    COUNT_OF_REPORTS
+], });
+
+annotate service.HDI_SECOBS_T_HANA_TDS_TO_ADB_REPLICATED with @(UI: {SelectionFields: [
+    UID,
+    SCHEMA_NAME,
+    OBJECT_NAME
+], });
+
+annotate service.HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_MANUAL_INFO with @(UI: {SelectionFields: [
+    APM_ID,
+    METRIC_ID,
+    WDESK_ID,
+    WDESK_DIMENSION,
+    COLIBRA_DESCRIPTION,
+    SECTOR
+], });
+
+annotate service.HDI_CANDIDATE_JOURNEY_T_REXX with @(UI: {SelectionFields: [
+    DATE,
+    YEAR,
+    QUARTER,
+    MONTH,
+    COUNTRY,
+    MARKET,
+    TOTAL_APPLICATIONS,
+    TIME_TO_HIRE,
+    TOTAL_HIRED,
+    APPLICATION_TO_INTERVIEW_SPEED,
+    INTERVIEWS,
+    IMMEDIATE_REJECTIONS
+], });
+
+annotate service.HDI_DIAGNOSTICS_T_AUTO_STOP_JOBS_EXCEPTIONS with @(UI: {SelectionFields: [
+    SCHEMA_NAME,
+    SCHEDULER_JOB_NAME
+], });
+
+annotate service.HDI_CLS_FI_T_TRADINGPARTNER_MAPPING with @(UI: {SelectionFields: [
+    VALIDFROM,
+    VALIDTO,
+    CSAP_TRADINGPARTNER,
+    CLS_ACCOUNT
+], });
+
+annotate service.HDI_CLS_FI_T_ACCOUNT_MAPPING with @(UI: {SelectionFields: [
+    CLS_ACCOUNT,
+    VALIDFROM,
+    VALIDTO,
+    CSAP_ACCOUNT,
+    CLS_DEPARTMENT
+], });
+
+annotate service.HDI_CLS_FI_T_COUNTRY_MAPPING with @(UI: {SelectionFields: [
+    CLS_COUNTRY,
+    VALIDFROM,
+    VALIDTO,
+    CSAP_COUNTRY
+], });
+
+annotate service.HDI_CLS_FI_T_CURRENCY_MAPPING with @(UI: {SelectionFields: [
+    CLS_CURRENCY,
+    VALIDFROM,
+    VALIDTO,
+    CSAP_CURRENCY
+], });
+
+annotate service.HDI_CANDIDATE_JOURNEY_T_CANDIDATE_SURVEY with @(UI: {SelectionFields: [
+    RESPONSE_ID,
+    SURVEYTYPE,
+    DEPARTMENT,
+    COSTCENTER,
+    LOCATION,
+    RECORDED_DATE,
+    SOURCE,
+    OVERALL_EXPERIENCE,
+    INFORMED_EXPERIENCE,
+    ONLINE_EXPERIENCE,
+    INTERVIEW_EXPERIENCE,
+    FEEDBACK_EXPERIENCE,
+    DATE
+], });
+
+annotate service.HDI_CANDIDATE_JOURNEY_T_QUALTRICS_CES with @(UI: {SelectionFields: [
+    STARTDATE,
+    ENDDATE,
+    STATUS,
+    IPADRESS,
+    PROGRESS,
+    DURATION,
+    FINISHED,
+    RECORDED_DATE,
+    RESPONSE_ID,
+    RECIPIENT_LAST_NAME,
+    RECIPIENT_FIRST_NAME,
+    RECIPIENT_EMAIL,
+    EXTERNAL_REFERENCE,
+    LOCATION_LATTITUDE,
+    LOCATION_LONGTITUDE,
+    DISTRIBUTION_CHANNEL,
+    USER_LANGUAGE,
+    Q1,
+    Q2,
+    Q3,
+    Q4
+], });
+
+annotate service.HDI_CANDIDATE_JOURNEY_T_QUALTRICS_CLARITY_SCORE with @(UI: {SelectionFields: [
+    STARTDATE,
+    ENDDATE,
+    STATUS,
+    PROGRESS,
+    DURATION,
+    FINISHED,
+    RECORDED_DATE,
+    RESPONSE_ID,
+    DISTRIBUTION_CHANNEL,
+    USER_LANGUAGE,
+    Q1,
+    URL
+], });
+
+annotate service.HDI_CANDIDATE_JOURNEY_T_QUALTRICS_INVESTOR with @(UI: {SelectionFields: [
+    STARTDATE,
+    ENDDATE,
+    STATUS,
+    PROGRESS,
+    DURATION,
+    FINISHED,
+    RECORDED_DATE,
+    RESPONSE_ID,
+    DISTRIBUTION_CHANNEL,
+    USER_LANGUAGE,
+    Q1,
+    Q3,
+    Q_AA_PARAMS
+], });
+
+annotate service.HDI_BRAND_STRENGTH_T_GLASSDOOR_COMPETITOR_RANKING with @(UI: {SelectionFields: [
+    COMPANY,
+    OVERALL_RATING,
+    CULTURE_VALUES,
+    DIVERSITY_INCLUSION,
+    WORK_LIFE_BALANCE,
+    SENIOR_MNGMT,
+    COMPENSATION_BENEFITS,
+    CAREERS_OPPORTUNITIES,
+    REVIEW_COUNT,
+    YEAR,
+    MONTH
+], });
+
+annotate service.HDI_BLC_CONQ_T_MFS_SCOPE with @(UI: {SelectionFields: [
+    WORKCENTER_ID,
+    MFS_WORKCENTER
+], });
+
+annotate service.HDI_BRAND_STRENGTH_T_GLASSDOOR_REVIEW_RATING with @(UI: {SelectionFields: [
+    REVIEWID,
+    SOURCE,
+    LINK_TO_REVIEW,
+    TOPIC,
+    JOB_FUNCTION,
+    CITY,
+    STATE,
+    COUNTRY,
+    CURRENT_JOB,
+    EMPLOYMENT_STATUS_GD,
+    MONTH,
+    OVERALL_RATING,
+    CAREER_OPPORTUNTIES_RATING,
+    COMPENSATION_BENEFITS_RATING,
+    CULTURE_RATING,
+    SENIOR_LEADERSHIP_RATING,
+    WORK_LIFE_BALANCE,
+    DIVERSITY_INCLUSION_RATING_GD,
+    CEO_APPROVAL,
+    BUSINESS_OUTLOOK_GD,
+    RECOMMEND_A_FRIEND_GD,
+    HEADLINE
+], });
+
+annotate service.HDI_SPRINKLR_T_US_CAMPAIGN with @(UI: {SelectionFields: [
+    CAMPAIGN_NAME,
+    CREATIVE_TYPE,
+    COUNTRY,
+    CHANNEL,
+    CAMPAIGN_START_DATE,
+    CAMPAIGN_END_DATE,
+    QTAG,
+    DATE,
+    REALIZED_DOLLARS,
+    REALIZED_IMPRESSIONS,
+    CLICKS
+], });
+
+annotate service.HDI_MNF_LOGISTICS_T_STORAGETYPE_MAPPING with @(UI: {SelectionFields: [
+    WAREHOUSE,
+    SOURCE_STORAGE_TYPE,
+    DESTINATION_STORAGE_TYPE,
+    STEP
+], });
+
+annotate service.HDI_IC_INSTALL_T_MONTHLY_REVIEW_SCOPE with @(UI: {SelectionFields: [
+    REVIEW_MONTH,
+    EQUIPMENT,
+    PROJECT_TYPE
+], });
+
+annotate service.HDI_IC_INSTALL_T_IP_AND_BLUEPRINT_COST with @(UI: {SelectionFields: [
+    RESPONSIBLE_UPDATE,
+    PROJECT_TYPE_NAME,
+    PROJECT_TYPE,
+    LINE,
+    REGIO,
+    VALID_FROM,
+    COST_BUCKETING,
+    PHASE,
+    VALUE,
+    ORIGIN_OF_DATA
+], });
+
+annotate service.HDI_IC_INSTALL_T_SUPPORTING_DEPT_ACTUALS with @(UI: {SelectionFields: [
+    REGION,
+    TYPE,
+    YEAR,
+    PLATFORM,
+    PROJECT_TYPE,
+    CS_SUPPORT,
+    EF_SUPPORT,
+    MS,
+    SCM_ALLOCATION,
+    SCM_OTHER,
+    SCM_HEADCOUNT,
+    SCM_TOOLING,
+    SCM_WAREHOUSE,
+    SCM_DUTIES,
+    SCM_DUTIES_UNALLOCATED,
+    FREIGHT_MI_OTHER,
+    FREIGHT_MI_PDL,
+    FREIGHT_MILKRUN,
+    FREIGHT_PI_BTS,
+    FREIGHT_PI_PDL,
+    FREIGHT_REVERSE_FLOW_R4R,
+    FREIGHT_UNALLOCATED,
+    FREIGHT_UNPLANNED,
+    FREIGHT_FSD,
+    FREIGHT_MOVE_PACKS,
+    FREIGHT_RETM,
+    FREIGHT_PRE_INSTALL_MATERIALS,
+    KG_EVENT,
+    ORDERLINES_EVENT,
+    KG_UNPLANNED_FSD_EVENT,
+    KG_EMERGENCY,
+    UNPLANNED_EMERGENCIES_EVENT,
+    UNEXPECTED_MATERIALS_EVENT
+], });
+
+annotate service.HDI_IC_INSTALL_T_MILESTONE_TO_INSTALL_PHASE with @(UI: {SelectionFields: [
+    MILESTONE,
+    MILESTONE_SHORT,
+    PHASE,
+    SUB_PHASE
+], });
+
+annotate service.HDI_IC_INSTALL_T_CALCULATE_WORKLOAD_JOB with @(UI: {SelectionFields: [
+    CALCULATE_WORKLOAD_SHIFT,
+    PROJECT_TYPE,
+    MILESTONE,
+    ROLE,
+    QUALIFICATION,
+    TASK
+], });
+
+annotate service.HDI_SAR_T_MAPPING_FC_CS_ORGANIZATION with @(UI: {SelectionFields: [
+    FAMILY_PROJECTS,
+    PRODUCT,
+    FC,
+    CS_CLUSTER,
+    KOREA,
+    CS_PL,
+    CE_GL
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_CSAP_TABLES_OVERVIEW with @(UI: {SelectionFields: [
+    TABLE_NAME,
+    TABLE_NAME_KEY,
+    Z_TABLE_IND,
+    SUM_RECORD_COUNT,
+    SUM_MEMORY_SIZE_IN_TOTAL,
+    VIEWREF,
+    APPLICATION_COMPONENT,
+    REPLACEMENT_VIEW_EXISTS_IND,
+    COUNT_Z_COLUMNS,
+    Z_COLUMNS_EXIST_IND,
+    COUNT_NEW_FIELD,
+    COUNT_REMOVED_FIELD,
+    COUNT_DIFFERENT_LENGTH,
+    COUNT_DIFFERENT_TYPE,
+    COUNT_DIFFERENT_POSITION,
+    FIELD_CHANGE_IMPACT_IND,
+    POTENTIAL_IMPACT_IND,
+    WEIGHT,
+    COMPONENT,
+    USED_BY_SERVICES_IND,
+    MIGRATED_FROM_BW_IND,
+    ENHANCED_VERSION_IND,
+    COMPLEXITY,
+    ADJUSTED_COMPLEXITY,
+    SIMPLIFICATION_IND,
+    KDD_IND,
+    DATA_IMPACT,
+    COUNT_WHERE_USED,
+    ERP_BASELINE_IND,
+    ERP_IMPACTED_IND,
+    GTR_LEVEL_REMEDIATED_IND,
+    ERP_CONV_STATUS,
+    COMMENTS,
+    DATA_SELECTION_CRITERIA,
+    BATCH_JOB_COMMENTS,
+    BATCH_JOB_TIMESTAMP,
+    TABLE_REMOVED_IND
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_OBJECTS_OVERVIEW with @(UI: {SelectionFields: [
+    VALUE_STREAM,
+    PORTFOLIO,
+    DOMAIN,
+    ART,
+    RESPONSIBLE_TEAM,
+    SCHEMA_NAME,
+    OBJECT_NAME,
+    OBJECT_TYPE,
+    COUNT_BASE_OBJECT_NAME,
+    USED_BY_SERVICES_IND,
+    MIGRATED_FROM_BW_IND,
+    ENHANCED_VERSION_IND,
+    COMPLEXITY,
+    ADJUSTED_COMPLEXITY,
+    ERP_BASELINE_IND,
+    ERP_IMPACTED_IND,
+    ERP_CONV_STATUS,
+    COMMENTS,
+    BATCH_JOB_COMMENTS,
+    BATCH_JOB_TIMESTAMP,
+    OBJECT_REMOVED_IND
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_APPLICATIONS_OVERVIEW with @(UI: {SelectionFields: [
+    VALUE_STREAM,
+    PORTFOLIO,
+    ART,
+    RESPONSIBLE_TEAM,
+    APPLICATION_NAME,
+    COMPLEXITY,
+    ADJUSTED_COMPLEXITY,
+    ERP_BASELINE_IND,
+    ERP_IMPACTED_IND,
+    ERP_CONV_STATUS,
+    COMMENTS,
+    BATCH_JOB_COMMENTS,
+    BATCH_JOB_TIMESTAMP,
+    APPLICATION_REMOVED_IND,
+    DOMAIN
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_INFOLINKS_OVERVIEW with @(UI: {SelectionFields: [
+    ASSET_ID,
+    ITEM_ID,
+    TITLE,
+    SYSTEM_SOURCE,
+    DATA_SOURCE,
+    SOURCE_SCHEMA,
+    SOURCE_TABLE,
+    SOURCEVALUE_STREAM,
+    SOURCE_VALUE_STREAM,
+    SOURCE_PORTFOLIO,
+    SOURCE_DOMAIN,
+    SOURCE_ART,
+    SOURCE_RESPONSIBLE_TEAM,
+    ANY_CSAP_TABLE_USED_OR_NOT_IND,
+    COUNT_CSAP_IMPACTED_TABLES,
+    MAIN_FOLDER,
+    SUB_FOLDER_1,
+    SUB_FOLDER_2,
+    SUB_FOLDER_3,
+    SUB_FOLDER_4,
+    SUB_FOLDER_5,
+    SUB_FOLDER_6,
+    SUB_FOLDER_7,
+    SUB_FOLDER_8,
+    SUB_FOLDER_9,
+    SUB_FOLDER_10,
+    PATH,
+    USAGE_LAST_12MONTH,
+    IT_MANAGED_INFOLINK_IND,
+    IT_OR_BUSINESS_MANAGED_INFOLINK,
+    CRITICALITY,
+    OWNER,
+    BUSINESS_GROUP,
+    COMPLEXITY,
+    ADJUSTED_COMPLEXITY,
+    ERP_BASELINE_IND,
+    ERP_IMPACTED_IND,
+    ERP_CONV_STATUS,
+    COMMENTS,
+    MIGRATED_FROM_BW_IND,
+    ENHANCED_VERSION_IND,
+    INFOLINK_REMOVED_IND,
+    BATCH_JOB_COMMENTS
+], });
+
+annotate service.HDI_HADES_T_HADES_TABLE_COLUMN_CONFIG with @(UI: {SelectionFields: [
+    SCHEMA_NAME,
+    TABLE_NAME,
+    COLUMN_NAME,
+    VISIBILITY_READ_ONLY_IND
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_REPORTS_OVERVIEW with @(UI: {SelectionFields: [
+    ASSET_ID,
+    ITEM_ID,
+    TITLE,
+    SYSTEM_SOURCE,
+    ANY_CSAP_TABLE_USED_OR_NOT_IND,
+    COUNT_CSAP_IMPACTED_TABLES,
+    PATH,
+    MAIN_FOLDER,
+    SUB_FOLDER_1,
+    SUB_FOLDER_2,
+    SUB_FOLDER_3,
+    SUB_FOLDER_4,
+    SUB_FOLDER_5,
+    SUB_FOLDER_6,
+    SUB_FOLDER_7,
+    SUB_FOLDER_8,
+    SUB_FOLDER_9,
+    SUB_FOLDER_10,
+    SECTOR,
+    BUSINESS_GROUP,
+    USER_NAME,
+    YEAR,
+    LAST_MODIFIED_ON,
+    USAGE_LAST_12MONTH,
+    UNIQUE_USERS,
+    USER_RATIO,
+    LAST_ACCESSED_ON,
+    CRITICALITY,
+    OWNER,
+    BASELINE_FILLED_BY,
+    IT_OR_BUSINESS_MANAGED,
+    COMPLEXITY,
+    ADJUSTED_COMPLEXITY,
+    ERP_BASELINE_IND,
+    ERP_IMPACTED_IND,
+    ERP_CONV_STATUS,
+    COMMENTS,
+    MIGRATED_FROM_BW_IND,
+    ENHANCED_VERSION_IND,
+    REPORT_REMOVED_IND,
+    BATCH_JOB_COMMENTS
+], });
+
+annotate service.HDI_MNF_LOGISTICS_T_WAREHOUSE_TASK_PROCESS_STEP_FILTER with @(UI: {SelectionFields: [
+    WAREHOUSE,
+    PROCESS_STEP_TO_EXCLUDE
+], });
+
+annotate service.HDI_MNF_LOGISTICS_T_STORAGEBIN_STAGNATION_MAPPING with @(UI: {SelectionFields: [
+    WAREHOUSE,
+    STAGNATION_TYPE,
+    TYPE,
+    OWNER,
+    AREA_OWNER,
+    AREA,
+    BIN_STORAGE_TYPE,
+    BIN_STORAGE_BIN
+], });
+
+annotate service.HDI_MNF_LOGISTICS_T_WAREHOUSE_OTR_TIMEBLOCK_AGREEMENT with @(UI: {SelectionFields: [
+    WAREHOUSE,
+    DELIVERY_WEEK_DAY,
+    DELIVERY_START_TIME,
+    DELIVERY_END_TIME,
+    REQUEST_BEFORE_WEEKDAY,
+    REQUEST_BEFORE_TIME
+], });
+
+annotate service.HDI_SYSTEM_CHECKS_T_HANA_CLOUD_PLATFORM_DAILY_CHECKS with @(UI: {SelectionFields: [
+    ENVIRONMENT,
+    CHECK_DISCRIPTION,
+    EXECUTED_TIMESTAMP,
+    COMMENTS,
+    ACTION_TAKEN,
+    ACTION_TAKEN_BY
+], });
+
+annotate service.HDI_MNF_LOGISTICS_T_STEP_DESCRIPTION with @(UI: {SelectionFields: [
+    WAREHOUSE,
+    STEP,
+    STEP_DESCRIPTION
+], });
+
+annotate service.HDI_MNF_PRODUCTION_PLANNING_T_ACTIONCARD_KPIS_PER_FACTORY with @(UI: {SelectionFields: [
+    MRPC_ANALYST,
+    KPI,
+    SHOW
+], });
+
+annotate service.HDI_MNF_PRODUCTION_PLANNING_T_ACTIONCARD_DYNAMIC_COLUMNS with @(UI: {SelectionFields: [
+    KPI,
+    COLUMN_NAME
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_BW_OBJECTS_OVERVIEW with @(UI: {SelectionFields: [
+    VALUE_STREAM,
+    PORTFOLIO,
+    DOMAIN,
+    ART,
+    RESPONSIBLE_TEAM,
+    DEVELOPER,
+    SECTOR,
+    SYSTEM,
+    BW_OBJECT,
+    BW_OBJECT_DESCRIPTION,
+    INFOAREA_NAME,
+    INFOAREA_DESCRIPTION,
+    TYPE,
+    LSA_LAYER,
+    IMPACTED_IND,
+    COMPLEXITY,
+    CON_STATUS,
+    NEW_OBJECT,
+    DOCUMENTATION,
+    COMMENTS,
+    BATCH_JOB_COMMENTS,
+    BATCH_JOB_TIMESTAMP
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_BW_EXTRACTION_LAYER_OVERVIEW with @(UI: {SelectionFields: [
+    VALUE_STREAM,
+    PORTFOLIO,
+    DOMAIN,
+    ART,
+    RESPONSIBLE_TEAM,
+    DEVELOPER,
+    SECTOR,
+    DATASOURCE,
+    CURRENT_SRC_SYSTEM,
+    TYPE_OF_EXTRACTOR,
+    APPLIC_COMPONENT,
+    CLASSIFICTION,
+    CATEGORY,
+    IMPACTED_IND,
+    CON_STATUS,
+    NEW_SRC_SYSTEM,
+    NEW_DATASOURCE,
+    OLD_ACQUISITION_LAYER_INFOPROVIDER,
+    NEW_ACQUISITION_LAYER_INFOPROVIDER,
+    NEW_DATASOURCE_NAME,
+    DOCUMENTATION,
+    COMMENTS,
+    SOURCE_TABLE,
+    EXTRACTOR_NAME,
+    EXTRACTION_METHOD,
+    LONG_DESCRIPTION,
+    Z_COLUMN_IND,
+    RECOMMENDATION_BASED_ON_DECISION_TREE,
+    COMPATIBILITY_VIEW_IND,
+    FIELD_CHANGE_REMOVED_ADDED_TYPE_CHANGE_IND,
+    RESTRICTIONS_MANDATORY_FOR_STATUS_DS_WORKING_RESTRICTIONS,
+    RELATED_SIMPLIFICATION_ITEM,
+    NOTE,
+    COMPLEXITY,
+    ADJUSTED_COMPLEXITY,
+    BATCH_JOB_COMMENTS,
+    BATCH_JOB_TIMESTAMP
+], });
+
+annotate service.HDI_MNF_LOGISTICS_T_NEED_DATETIME_CONFIGURATION with @(UI: {SelectionFields: [
+    WAREHOUSE,
+    SHIPPING_CONDITION,
+    EFFECTIVE_NEED_DTM_BASED_ON,
+    EFFECTIVE_ACTUAL_DTM_BASED_ON_1,
+    EFFECTIVE_ACTUAL_DTM_BASED_ON_2,
+    EFFECTIVE_ACTUAL_DTM_BASED_ON_3,
+    EFFECTIVE_ACTUAL_DTM_BASED_ON_4,
+    SLA_HRS
+], });
+
+annotate service.HDI_MNF_LOGISTICS_T_OTIF_CONFIG with @(UI: {
+    SelectionFields  : [
+        WAREHOUSE,
+        OTIF_CATEGORY_VALUE,
+        EFFECTIVE_NEED_DTM_BASED_ON,
+        EFFECTIVE_ACTUAL_DTM_BASED_ON_1,
+        EFFECTIVE_ACTUAL_DTM_BASED_ON_2,
+        SLA_HRS,
+        OTR_REQUEST_LEADTIME,
+        OTR_REQUEST_LEADTIME_UOM,
+        OTR_REQUEST_LEADTIME_TYPE
+    ],
+});
+
+annotate service.HDI_LHM_PCM_T_KEYWORDS with @(UI: {SelectionFields: [
+    ID,
+    TYPE,
+    PART,
+    KEYWORD,
+    KEYWORD_ADJ,
+    FC,
+    CLUSTER,
+    FAILURE_MODULES,
+    FAILURE_MOD_SYMP,
+    SEARCH_W_SPACE,
+    CLUSTER_PL,
+    FEEDBACK,
+    FILTER,
+    COLUMN1,
+    CHECK_GHEC,
+    CHECK_GHEC2,
+    DUPLICATE,
+    CHARACTERS_COUNT
+], });
+
+annotate service.HDI_LHM_PCM_T_BUCKETLIST_12NC with @(UI: {SelectionFields: [
+    TOP_X12NC,
+    DESCRIPTION,
+    GROUP,
+    COLUMN10,
+    EXCL
+], });
+
+annotate service.HDI_LHM_PCM_T_PART_GROUP_LATESTSUCCESSOR with @(UI: {SelectionFields: [
+    LATEST_SUCCESSOR,
+    DESCRIPTION,
+    PART_GROUP,
+    PART_SF,
+    MODULE_GROUP,
+    PART_FC
+], });
+
+annotate service.HDI_LHM_PCM_T_SO_TO_FM_MANUAL_OVERRIDE with @(UI: {SelectionFields: [
+    SO,
+    MODULE,
+    SYMPTOM,
+    PART,
+    FC,
+    FOCUS_AREA
+], });
+
+annotate service.HDI_LHM_PCM_T_TOPX_PARTS_GROUP with @(UI: {SelectionFields: [
+    PART_GROUP_FAMILY,
+    BUSINESS_LINE
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_KDD_IMPACT_OVERVIEW with @(UI: {SelectionFields: [
+    KDD_ID,
+    IMPACTED_TABLE,
+    IMPACT_TYPE_IND,
+    SHORT_DESCRIPTION,
+    REFERENCE_LINK,
+    COMMENTS
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_KDD_OWNERSHIP with @(UI: {SelectionFields: [
+    KDD_ID,
+    LEADING_SECTOR,
+    LEADING_ARCHITECT,
+    CONTACT_PERSON,
+    REFERENCE_LINK,
+    COMMENTS
+], });
+
+annotate service.HDI_SAR_T_IMPACT_MATRIX with @(UI: {SelectionFields: [
+    DELIVERABLE,
+    SUBDELIVERABLE,
+    ACTUAL,
+    SUBSTATUS,
+    EXECUTIONSTATUS,
+    FSEIMPACTSTATEMENT,
+    IMPACTLH,
+    IMPACTUSD,
+    DEACTION,
+    CEACTION,
+    FSEACTION
+], });
+
+annotate service.HDI_SAR_T_ALL_SITES with @(UI: {SelectionFields: [
+    PLANT,
+    SITE
+], });
+
+annotate service.HDI_SAR_T_CONFIGURATION_PARAMETERS with @(UI: {SelectionFields: [
+    PROJECT_NAME,
+    MATNR
+], });
+
+annotate service.HDI_MNF_LOGISTICS_T_STORAGETYPES with @(UI: {SelectionFields: [
+    WAREHOUSE,
+    STORAGE_TYPE,
+    STORAGE_TYPE_CATEGORY
+], });
+
+annotate service.HDI_IC_INSTALL_T_QUALIFICATION_NAME with @(UI: {SelectionFields: [
+    QUALIFICATION_NAME,
+    HIGH_LEVEL_QUALIFICATION
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_BW_BEX_QUERY_OVERVIEW with @(UI: {SelectionFields: [
+    VALUE_STREAM,
+    PORTFOLIO,
+    DOMAIN,
+    ART,
+    RESPONSIBLE_TEAM,
+    DEVELOPER,
+    SECTOR,
+    BEX_QUERY,
+    INFOPROVIDER,
+    INFOAREA_NAME,
+    INFOAREA_DESCRIPTION,
+    RESTRICTION_ON_INFOPROVIDER_SOURCE_SYSTEM,
+    IMPACTED_IND,
+    CON_STATUS,
+    DOCUMENTATION,
+    COMMENTS,
+    BATCH_JOB_COMMENTS,
+    BATCH_JOB_TIMESTAMP
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_SAC_REPORTS_OVERVIEW with @(UI: {SelectionFields: [
+    SOLUTIONS_NAME,
+    SCHEMA_NAME,
+    OBJECT_NAME,
+    PORTFOLIO,
+    DOMAIN,
+    TEAM,
+    ART,
+    OWNER,
+    CONTAINS_SAP_TABLES_IND,
+    NUMBER_OF_TABLES,
+    COMPLEXITY,
+    IT_OR_BUSINESS_MANAGED_IND,
+    CRITICALITY,
+    ADJUSTED_COMPLEXITY,
+    COMMENTS,
+    ERP_CONV_STATUS,
+    SOLUTIONS_REMOVED_IND,
+    ERP_IMPACTED_IND,
+    ERP_BASELINE_IND,
+    BATCH_JOB_COMMENTS
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_EXTERNAL_CONSUMPTIONS_OVERVIEW with @(UI: {SelectionFields: [
+    USER_NAME,
+    GRANTEE,
+    USER_DEACTIVATED_IND,
+    CONSUMPTION_PATTERN,
+    INTEGRATION_TYPE,
+    DATA_ANALYTICS_IND,
+    SYSTEM_USER,
+    PORTFOLIO,
+    DOMAIN,
+    RESPONSIBLE_TEAM,
+    TEAMNAME,
+    LEGACY_TEAM_NAME,
+    ART,
+    SECTOR,
+    VALUE_STREAM,
+    PO,
+    SM,
+    SA,
+    BUSINESS_STAKEHOLDER,
+    CPO,
+    CLASSIFICATIONS,
+    WITH_DIRECT_DEPENDENCY_IND,
+    COMPLXITY,
+    ADJUSTED_COMPLEXITY,
+    COMMENTS,
+    ERP_CONV_STATUS,
+    USER_REMOVED_IND,
+    ERP_IMPACTED_IND,
+    ERP_BASELINE_IND,
+    BATCH_JOB_COMMENTS
+], });
+
+annotate service.HDI_FSM_T_BPL_FUNCTIONAL_LOC_MAPPING with @(UI: {SelectionFields: [
+    BPO_NETWORK,
+    FUNCTIONAL_LOCATION
+], });
+
+annotate service.HDI_SMT_T_BPL_COSTCENTER_MAPPING with @(UI: {SelectionFields: [
+    BPO_NETWORK,
+    COSTCENTER
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_CATEGORY4_REPORTS_OVERVIEW with @(UI: {SelectionFields: [
+    ASSET_ID,
+    ASSET_DISPLAY_NAME,
+    SOURCE_SYSTEM,
+    BUSINESS_GROUP,
+    SECTOR,
+    PATH,
+    OWNER,
+    ERP_BUSINESS_CRITICAL_IND,
+    ERP_MISSION_CRITICAL_IND,
+    ERP_IMPACTED_IND,
+    ERP_CONV_STATUS,
+    COMMENTS,
+    COMPLEXITY,
+    ADJUSTED_COMPLEXITY,
+    ASSET_REMOVED_IND,
+    BATCH_JOB_COMMENTS
+], });
+
+annotate service.HDI_MFG_US_T_12NC_MAPPING_SF with @(UI: {SelectionFields: [
+    MATERIAL,
+    MATERIAL_LABEL,
+    REPORT
+], });
+
+annotate service.HDI_MFG_US_T_DGEN_PARAMS with @(UI: {SelectionFields: [
+    PARAMETER,
+    REPORT
+], });
+
+annotate service.HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_SNAPSHOT_DATES_MANUAL with @(UI: {SelectionFields: [
+    SNAPSHOTEVENT,
+    SNAPSHOTYEAR,
+    SNAPSHOTDEADLINE,
+    APPROVALDEADLINE,
+    SENDTOWDESK
+], });
+
+annotate service.HDI_IC_INSTALL_T_CC_LABOR_RATES with @(UI: {SelectionFields: [
+    SOURCE,
+    YEAR,
+    ZONE,
+    DEPARTMENTNAME,
+    CC_DESCR,
+    CC,
+    CC_TRIM,
+    OBJNR
+], });
+
+annotate service.HDI_GOVERNANCE_DASHBOARD_T_GTR_VALIDATION_TRACKER with @(UI: {SelectionFields: [
+    SCHEMA_NAME,
+    TABLE_NAME,
+    COMPATIBILITY_VIEW_NAME,
+    IMPACTED_IND,
+    REPLICATION_VALIDATION_COMMENTS,
+    GTR_REMEDIATION_STATUS,
+    GTR_REMEDIATION_COMMENTS
+], });

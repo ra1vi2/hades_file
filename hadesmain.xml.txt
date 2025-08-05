@@ -1,0 +1,160 @@
+<mvc:View controllerName="hades_ui5.controller.HADESMain" displayBlock="true" xmlns="sap.m" xmlns:core="sap.ui.core"
+xmlns:smartFilterBar="sap.ui.comp.smartfilterbar"
+	xmlns:mvc="sap.ui.core.mvc" xmlns:u="sap.ui.unified" xmlns:l="sap.ui.layout.form">
+	<Shell appWidthLimited="false">
+		<App busy="{appView>/busy}" class="sapUiSizeCompact">
+			<pages>
+				<Page title="{i18n>Project_title}" showNavButton="false">
+					<content>
+                        <HBox width="auto" alignItems="Center" justifyContent="Center">
+                            <Label id="environmentLabel" text="{= ${EnvironmentModel>/environment} ? 'Environment: ' + ${EnvironmentModel>/environment} : 'Unknown environment' }" class="sapUiSmallMarginTop"/>
+						</HBox> 
+                        <l:SimpleForm editable="true" columnsL="2" columnsM="2" columnsXL="2">
+							<l:content>
+                                <Label text="Select Schema"></Label>                                
+                                    <ComboBox id="cbAvailableSchemas" change="onChangeSchema" width="20rem" items="{ path: 'hadesModel>/AuthorizedSchemas', length: 1000}"> 
+                                        <core:Item key="{hadesModel>Schema}" text="{hadesModel>Schema}" />
+                                    </ComboBox>
+								<Label text="Select Table"></Label>                                
+                                    <ComboBox id="cbAvailableTables" change="onChangeTable" width="20rem" items="{ path: 'hadesTable>/'}"> 
+                                        <core:Item key="{hadesTable>TabScope}" text="{hadesTable>Table}" />
+                                    </ComboBox>
+							</l:content>
+						</l:SimpleForm>
+						<!-- <smartFilterBar:SmartFilterBar
+						entitySet="HDI_HADES_T_TABLE2"></smartFilterBar:SmartFilterBar> -->
+						<VBox id="idSmartFilterBarVBox"></VBox>
+						
+								<OverflowToolbar>
+									<SearchField id="idSearchField" search="handleWideSearch" width="30%">
+									<layoutData>
+										<OverflowToolbarLayoutData priority="NeverOverflow" shrinkable="true"/>
+									</layoutData>
+									</SearchField>
+									<!-- <Text text="Items ({countModel>/count})"></Text> -->
+										<ToolbarSpacer/>
+										<!-- <FlexBox height="50px" alignItems="Center" justifyContent="Center"> -->
+											<Button
+												icon="sap-icon://hide"
+												tooltip="{i18n>Hide Column}"
+												press="onPressColVisibility"
+												enabled="{=! ${appView>/hasUIChanges}}"
+												>
+												<layoutData>
+													<OverflowToolbarLayoutData priority="NeverOverflow"/>
+												</layoutData>
+											</Button>
+											<Button
+												icon="sap-icon://history"
+												tooltip="{i18n>Restore}"
+												press="onPressRestore"
+												enabled="{=! ${appView>/hasUIChanges}}"
+												>
+												<layoutData>
+													<OverflowToolbarLayoutData priority="NeverOverflow"/>
+												</layoutData>
+											</Button>
+											<Button
+												icon="sap-icon://sort"
+												tooltip="{i18n>Sort}"
+												press="onPressViewSettings"
+												enabled="{=! ${appView>/hasUIChanges}}">
+												<layoutData>
+													<OverflowToolbarLayoutData priority="NeverOverflow"/>
+												</layoutData>
+											</Button>
+											<Button
+												id="excelButton"
+												icon="sap-icon://excel-attachment"
+												tooltip="{i18n>Excel Upload}"
+												press="onPressExcelIcon"
+												enabled="{=! ${appView>/hasUIChanges}}">
+												<layoutData>
+													<OverflowToolbarLayoutData priority="NeverOverflow"/>
+												</layoutData>
+											</Button>
+										<!-- </FlexBox> -->
+										<Button
+											id="copyButton"
+											icon="sap-icon://copy"
+											tooltip="{i18n>Copy}"
+											press=".onCopy"
+											enabled="{=! ${appView>/hasUIChanges}}">
+											<layoutData>
+												<OverflowToolbarLayoutData priority="NeverOverflow"/>
+											</layoutData>
+										</Button>
+										<Button
+											id="addButton"
+											icon="sap-icon://add"
+											tooltip="{i18n>createButtonText}"
+											press=".onCreate"
+											enabled="{=! ${appView>/hasUIChanges}}">
+											<layoutData>
+												<OverflowToolbarLayoutData priority="NeverOverflow"/>
+											</layoutData>
+										</Button>
+										<Button 
+											id="editButton" 
+											icon="sap-icon://edit"
+											tooltip="{i18n>editButtonText}"
+											press=".onEdit" 
+											enabled="{=! ${appView>/hasUIChanges}}"/>
+                                        <Button
+											id="deleteButton"
+											icon="sap-icon://delete"
+											tooltip="{i18n>deleteButtonText}"
+											press=".onDelete"
+											enabled="{=! ${appView>/hasUIChanges}}">
+											<layoutData>
+												<OverflowToolbarLayoutData priority="NeverOverflow"/>
+											</layoutData>
+										</Button>
+										<Button 
+											id="exportButtton" 
+											icon="sap-icon://download"
+											tooltip="{i18n>Export}"
+											press=".onExport" 
+											enabled="{=! ${appView>/hasUIChanges}}"/>
+										<Button 
+											id="refreshButton" 
+											icon="sap-icon://refresh"
+											tooltip="{i18n>refreshButtonText}"
+											press=".onRefresh" 
+											enabled="{=! ${appView>/hasUIChanges}}"/>
+                                   
+								</OverflowToolbar>
+							<ScrollContainer horizontal="true" vertical="true" height="90%">
+							<Table id="resultTable" growing="true" updateStarted="onTableUpdateStart"
+						growingThreshold="10000" sticky="ColumnHeaders"
+						visible="true" mode="MultiSelect" fixedLayout="false">
+							<items/>
+						</Table>
+						</ScrollContainer>
+						<Toolbar id="idToolbarNextBtn" visible="false">
+						<ToolbarSpacer ></ToolbarSpacer>
+						<Button  text="Next" type="Emphasized" press="onLoadNextItems" enabled="{countModel>/enableNext}"></Button>
+						<Text text="{countModel>/currCount} / {countModel>/count}" />
+						<ToolbarSpacer ></ToolbarSpacer>
+						</Toolbar>
+					</content>
+                    <footer>
+						<Toolbar visible="{appView>/hasUIChanges}">
+							<ToolbarSpacer/>
+							<Button
+								id="saveButton"
+								type="Emphasized"
+								text="{i18n>saveButtonText}"
+								visible="{appView>/hasUIChanges}"
+								press=".onSave"/>
+							<Button
+								id="doneButton"
+								text="{i18n>cancelButtonText}"
+								press=".onResetChanges"/>
+						</Toolbar>
+					</footer>
+				</Page>
+			</pages>
+		</App>
+	</Shell>
+</mvc:View>

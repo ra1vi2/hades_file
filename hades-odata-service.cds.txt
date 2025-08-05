@@ -1,0 +1,2690 @@
+@cds.query.limit: {max: 9999999}
+service HADESService @(requires: ['HADES_GENERIC']) {
+
+    @cds.persistence.exists
+    @(restrict: [{
+        grant: 'READ',
+        to   : ['HADES_GENERIC']
+    }])
+    entity AuthorizedSchemas {
+        key Schema : String(100);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [{
+        grant: 'READ',
+        to   : ['HADES_GENERIC']
+    }])
+    entity AuthorizedTables {
+        key Scope  : String(100);
+            Schema : String(100);
+            Table  : String(100);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_HADES_T_TABLE1_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_HADES_T_TABLE1_WRITE']
+        }
+    ])
+
+    entity HDI_HADES_T_TABLE1 {
+        key Field1            : String(100) @title: 'Field1';
+            Field2            : String(100) @title: 'Field2';
+            Field3            : Decimal(8, 2);
+            Field4            : Double;
+        key Field5            : Integer;
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_HADES_T_TABLE2_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_HADES_T_TABLE2_WRITE']
+        }
+    ])
+    entity HDI_HADES_T_TABLE2 {
+        key Field1            : String(100);
+        key Field2            : String(10);
+            Field3            : Integer;
+            Field4            : Integer;
+            Field5            : String(10);
+            Field6            : String(10);
+            Field7            : String(10);
+            Field8            : String(10);
+            Field9            : String(10);
+            Field10           : String(10);
+            Field11           : String(10);
+            Field12           : String(10);
+            Field13           : String(10);
+            Field14           : String(10);
+            Field15           : String(10);
+            Field16           : String(10);
+            Field17           : String(10);
+            Field18           : String(10);
+            Field19           : String(10);
+            Field20           : String(10);
+            Field21           : String(10);
+            Field22           : String(10);
+            Field23           : String(10);
+            Field24           : String(10);
+            Field25           : String(10);
+            Field26           : String(10);
+            Field27           : String(10);
+            Field28           : String(10);
+            Field29           : String(10);
+            Field30           : String(10);
+            Field31           : String(10);
+            Field32           : String(10);
+            Field33           : String(10);
+            Field34           : String(10);
+            Field35           : String(10);
+            Field36           : String(10);
+            Field37           : String(10);
+            Field38           : String(10);
+            Field39           : String(10);
+            Field40           : String(10);
+            Field41           : String(10);
+            Field42           : String(10);
+            Field43           : String(10);
+            Field44           : String(10);
+            Field45           : String(10);
+            Field46           : String(10);
+            Field47           : String(10);
+            Field48           : String(10);
+            Field49           : String(10);
+            Field50           : String(10);
+            Field51           : String(10);
+            Field52           : String(10);
+            Field53           : String(10);
+            Field54           : String(10);
+            Field55           : String(10);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LISTAPP_T_MATERIALMAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LISTAPP_T_MATERIALMAPPING_WRITE']
+        }
+    ])
+    entity HDI_LISTAPP_T_MATERIALMAPPING {
+        key Material          : String(18);
+            Plant             : String(10);
+            BL                : String(10);
+            Family            : String(60);
+            Description       : String(256);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LISTAPP_T_EONPNLMATERIALMANUALEXCLUSIONS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LISTAPP_T_EONPNLMATERIALMANUALEXCLUSIONS_WRITE']
+        }
+    ])
+    entity HDI_LISTAPP_T_EONPNLMATERIALMANUALEXCLUSIONS {
+            Material          : String(40);
+        key ID                : Integer;
+            Plant             : String(4);
+            StorageLocation   : String(4);
+            OnStockDate       : Date;
+        key Week              : String(4);
+            UserId            : String(10);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LISTAPP_T_CONQFINANCIALFACTORS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LISTAPP_T_CONQFINANCIALFACTORS_WRITE']
+        }
+    ])
+    entity HDI_LISTAPP_T_CONQFINANCIALFACTORS {
+        key checkLevel                   : Integer;
+        key businessLine                 : String(5);
+        key actionGroup                  : String(20);
+        key fieldFactory                 : String(8);
+        key procTypeASML                 : String(4);
+        key materialReturnCode           : String(4);
+        key valuationPriceAboveThreshold : String(1);
+            percentage                   : Decimal(5, 2);
+        key ValidFrom                    : Date;
+            ValidTo                      : Date;
+            HADES_CREATED_ON             : Timestamp;
+            HADES_CREATED_BY             : String(200);
+            HADES_MODIFIED_ON            : Timestamp;
+            HADES_MODIFIED_BY            : String(200);
+            HADES_RECORD_MODE            : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LISTAPP_T_MILESTONE_GENERAL_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LISTAPP_T_MILESTONE_GENERAL_WRITE']
+        }
+    ])
+    entity HDI_LISTAPP_T_MILESTONE_GENERAL {
+        key NormalizedMilestone     : String(40);
+            MilestoneDescription    : String(60);
+            Department              : String(15);
+            Active                  : String(1);
+            Waterfall               : String(1);
+            CtHistory               : String(1);
+            NormreviewGraphs        : String(1);
+            ShowWithoutRandomNumber : String(1);
+            ClusterNormreview       : String(60);
+            ProductionSection       : String(60);
+            ProductionPhase         : String(60);
+            ProductionCluster       : String(60);
+            HoursPerDay             : Decimal(10, 4);
+            ValidFrom               : Date;
+            VaidTo                  : Date;
+            AtimeHrs                : Decimal(10, 4);
+            ProgressHrs             : Decimal(10, 4);
+            DisturbancesHrs         : Decimal(10, 4);
+            CabinCTdays             : Decimal(10, 4);
+            Comments                : String(120);
+            MilestoneProjLeader     : String(10);
+            MilestoneGrpLeader      : String(10);
+            WorkCenter              : String(8);
+            HADES_CREATED_ON        : Timestamp;
+            HADES_CREATED_BY        : String(200);
+            HADES_MODIFIED_ON       : Timestamp;
+            HADES_MODIFIED_BY       : String(200);
+            HADES_RECORD_MODE       : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LISTAPP_T_MILESTONETARGETS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LISTAPP_T_MILESTONETARGETS_WRITE']
+        }
+    ])
+    entity HDI_LISTAPP_T_MILESTONETARGETS {
+        key NormalizedMilestone : String(50);
+        key Quarter             : String(10);
+        key MachineType         : String(50);
+            Targetdays          : Decimal(7, 4);
+            StartDateFrom       : Date;
+        key StartDateTo         : Date;
+            Comments            : String(60);
+            HADES_CREATED_ON    : Timestamp;
+            HADES_CREATED_BY    : String(200);
+            HADES_MODIFIED_ON   : Timestamp;
+            HADES_MODIFIED_BY   : String(200);
+            HADES_RECORD_MODE   : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BDA_DEVELOPERS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BDA_DEVELOPERS_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_BDA_DEVELOPERS {
+        key ASMLID                : String(50);
+            Email                 : String(100);
+            ResponsibleTeam       : String(100);
+            AccessToHAC           : String(25);
+            AccessToBAS           : String(25);
+            AccessToSAC           : String(25);
+            OnboardedToCompetence : String(25);
+            ApprovedBy            : String(50);
+            DefaultApprover       : String(25);
+            ActiveUser            : String(25);
+            IdentityDepartment    : String(100);
+            HADES_CREATED_ON      : Timestamp;
+            HADES_CREATED_BY      : String(200);
+            HADES_MODIFIED_ON     : Timestamp;
+            HADES_MODIFIED_BY     : String(200);
+            HADES_RECORD_MODE     : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BDA_TEAMS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BDA_TEAMS_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_BDA_TEAMS {
+        key TeamName                  : String(150);
+            LegacyTeamName            : String(150);
+            ART                       : String(150);
+            SECTOR                    : String(150);
+            ValueStream               : String(150);
+            PO                        : String(150);
+            SM                        : String(150);
+            ApplicationLead           : String(150);
+            SA                        : String(150);
+            GroupLead                 : String(150);
+            BusinessStakeholder       : String(150);
+            CPO                       : String(150);
+            RTE                       : String(150);
+            MigrationPlannedStartDate : Date;
+            MigrationPlannedEndDate   : Date;
+            Comments                  : String(5000);
+            HADES_CREATED_ON          : Timestamp;
+            HADES_CREATED_BY          : String(200);
+            HADES_MODIFIED_ON         : Timestamp;
+            HADES_MODIFIED_BY         : String(200);
+            HADES_RECORD_MODE         : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_DIAGNOSTICS_T_BTP_APP_EXCEPTIONS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_DIAGNOSTICS_T_BTP_APP_EXCEPTIONS_WRITE']
+        }
+    ])
+    entity HDI_DIAGNOSTICS_T_BTP_APP_EXCEPTIONS {
+        key SPACENAME         : String(5);
+        key APPNAME           : String(100);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_DIAGNOSTICS_T_CONTAINERS_OBJECTS_USAGE_PIPELINE_CHECKS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_DIAGNOSTICS_T_CONTAINERS_OBJECTS_USAGE_PIPELINE_CHECKS_WRITE']
+        }
+    ])
+    entity HDI_DIAGNOSTICS_T_CONTAINERS_OBJECTS_USAGE_PIPELINE_CHECKS {
+        key SCHEMA_NAME                                : String(256);
+        key OBJECT_NAME_NA_IF_CHECK_IS_CONTAINER_LEVEL : String(256);
+            CHECK_TYPE_WARNING_OR_ERROR                : String(15);
+        key APPROVED_DEPENDENT_SCHEMA_NAME             : String(256);
+            REFERENCE_PAGE_LINK                        : String(1000);
+            CATEGORY                                   : String(30);
+            REQ_NO                                     : String(30);
+            COMMENTS                                   : String(1000);
+            HADES_CREATED_ON                           : Timestamp;
+            HADES_CREATED_BY                           : String(200);
+            HADES_MODIFIED_ON                          : Timestamp;
+            HADES_MODIFIED_BY                          : String(200);
+            HADES_RECORD_MODE                          : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_VALUE_TRACKING_T_CITY_COORDINATES_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_VALUE_TRACKING_T_CITY_COORDINATES_WRITE']
+        }
+    ])
+    entity HDI_VALUE_TRACKING_T_CITY_COORDINATES {
+        key CITY              : String(90);
+        key COUNTRYCODE       : String(2);
+            LATITUDE          : String(30);
+            LONGITUDE         : String(30);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_NPUC_T_REUSE_EVENTS_CLASSIFICATIONS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_NPUC_T_REUSE_EVENTS_CLASSIFICATIONS_WRITE']
+        }
+    ])
+    entity HDI_NPUC_T_REUSE_EVENTS_CLASSIFICATIONS {
+        key ZQSOLUT_CODE                : String(5);
+        key ZQMATR_CODE                 : String(5);
+        key DETECTION_CODE              : String(1);
+            EXPECTED_FAILURE_FUNCTIONAL : String(25);
+            VALID_MN_CODES_COMBINATION  : String(15);
+            REUSE_CLASSIFICATION        : String(30);
+            REASON_FOR_CLASSIFICATION   : String(300);
+            HADES_CREATED_ON            : Timestamp;
+            HADES_CREATED_BY            : String(200);
+            HADES_MODIFIED_ON           : Timestamp;
+            HADES_MODIFIED_BY           : String(200);
+            HADES_RECORD_MODE           : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_QM_TOOL_T_BPC_PLAN_CATEGORY_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_QM_TOOL_T_BPC_PLAN_CATEGORY_WRITE']
+        }
+    ])
+    entity HDI_QM_TOOL_T_BPC_PLAN_CATEGORY {
+        key FC_ID              : Integer;
+        key SNAPSHOT_ID        : Integer;
+            SYSTEM_SALES       : Decimal(17, 2);
+            SERVICE_SALES      : Decimal(17, 2);
+            OPTION_SALES       : Decimal(17, 2);
+            INSTALLATION_SALES : Decimal(17, 2);
+            SYSTEM_COST        : Decimal(17, 2);
+            SERVICE_COST       : Decimal(17, 2);
+            OPTION_COST        : Decimal(17, 2);
+            INSTALLATION_COST  : Decimal(17, 2);
+            HADES_CREATED_ON   : Timestamp;
+            HADES_CREATED_BY   : String(200);
+            HADES_MODIFIED_ON  : Timestamp;
+            HADES_MODIFIED_BY  : String(200);
+            HADES_RECORD_MODE  : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_QM_TOOL_T_REV_TOP_DOWN_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_QM_TOOL_T_REV_TOP_DOWN_WRITE']
+        }
+    ])
+    entity HDI_QM_TOOL_T_REV_TOP_DOWN {
+        key SNAPSHOT_ID        : Integer;
+        key PROFIT_CTR         : String(10);
+        key PERIOD             : String(7);
+            SYSTEM_SALES       : Decimal(17, 2);
+            SERVICE_SALES      : Decimal(17, 2);
+            OPTION_SALES       : Decimal(17, 2);
+            INSTALLATION_SALES : Decimal(17, 2);
+            SYSTEM_COST        : Decimal(17, 2);
+            SERVICE_COST       : Decimal(17, 2);
+            OPTION_COST        : Decimal(17, 2);
+            INSTALLATION_COST  : Decimal(17, 2);
+            HADES_CREATED_ON   : Timestamp;
+            HADES_CREATED_BY   : String(200);
+            HADES_MODIFIED_ON  : Timestamp;
+            HADES_MODIFIED_BY  : String(200);
+            HADES_RECORD_MODE  : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_QM_TOOL_T_FC_ID_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_QM_TOOL_T_FC_ID_WRITE']
+        }
+    ])
+    entity HDI_QM_TOOL_T_FC_ID {
+        key FC_ID              : Integer;
+        key SNAPSHOT_ID        : Integer;
+            ITEM_CATEGORY      : String(10);
+            USER_STATUS        : String(6);
+            ORDER_TYPE         : String(3);
+            POD_YYWWD          : String(6);
+            CRD_YYWWD          : String(6);
+            DELIVERY_GSD_YYWWD : String(6);
+            SHIPMENT_GID_YYWWD : String(6);
+            REVDATE_YYWWD      : String(6);
+            INCOTERM           : String(3);
+            COMMENTS           : String(300);
+            HADES_CREATED_ON   : Timestamp;
+            HADES_CREATED_BY   : String(200);
+            HADES_MODIFIED_ON  : Timestamp;
+            HADES_MODIFIED_BY  : String(200);
+            HADES_RECORD_MODE  : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_QM_TOOL_T_WBS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_QM_TOOL_T_WBS_WRITE']
+        }
+    ])
+    entity HDI_QM_TOOL_T_WBS {
+        key WBS               : String(20);
+        key SNAPSHOT_ID       : Integer;
+            START_YYWWD       : String(6);
+            IRD_YYWWD         : String(6);
+            FSAT_YYWWD        : String(6);
+            COMMENTS          : String(300);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_BLC_CONQ_T_MFS_SCOPE_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_BLC_CONQ_T_MFS_SCOPE_WRITE']
+        }
+    ])
+    entity HDI_BLC_CONQ_T_MFS_SCOPE {
+        key WORKCENTER_ID     : String(30);
+            MFS_WORKCENTER    : String(10);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CLS_FI_T_COMPANYCODE_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CLS_FI_T_COMPANYCODE_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_CLS_FI_T_COMPANYCODE_MAPPING {
+        key CLS_COMPCODE      : String(2);
+        key VALIDFROM         : Date;
+            VALIDTO           : Date;
+            CSAP_COMPCODE     : String(4);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_FEPM_T_CS_APM_KPIS_AUTOMATION_STATUS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_FEPM_T_CS_APM_KPIS_AUTOMATION_STATUS_WRITE']
+        }
+    ])
+    entity HDI_FEPM_T_CS_APM_KPIS_AUTOMATION_STATUS {
+        key APM_ID                : String(20);
+            Name                  : String(100);
+            KPI_Automation_Status : String(1);
+            HADES_CREATED_ON      : Timestamp;
+            HADES_CREATED_BY      : String(200);
+            HADES_MODIFIED_ON     : Timestamp;
+            HADES_MODIFIED_BY     : String(200);
+            HADES_RECORD_MODE     : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_CANVAS_T_QUALIFICATION_LEVEL_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_CANVAS_T_QUALIFICATION_LEVEL_WRITE']
+        }
+    ])
+    entity HDI_MNF_CANVAS_T_QUALIFICATION_LEVEL {
+        key QUALIFICATION_NAME       : String(255);
+            HIGH_LEVEL_QUALIFICATION : String(255);
+            LOW_LEVEL_QUALIFICATION  : String(255);
+            HADES_CREATED_ON         : Timestamp;
+            HADES_CREATED_BY         : String(200);
+            HADES_MODIFIED_ON        : Timestamp;
+            HADES_MODIFIED_BY        : String(200);
+            HADES_RECORD_MODE        : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_CANVAS_T_CANVAS_TAGS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_CANVAS_T_CANVAS_TAGS_WRITE']
+        }
+    ])
+    entity HDI_MNF_CANVAS_T_CANVAS_TAGS {
+        key TAG               : String(255);
+            TAG_DESCRIPTION   : String(255);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_FEPM_T_CS_MACHINE_PERFORMANCE_CHARACTERISTICS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_FEPM_T_CS_MACHINE_PERFORMANCE_CHARACTERISTICS_WRITE']
+        }
+    ])
+    entity HDI_FEPM_T_CS_MACHINE_PERFORMANCE_CHARACTERISTICS {
+        key MACHINE              : String(4);
+        key WEEK                 : String(6);
+        key CHARACTERISTIC       : String(50);
+            CHARACTERISTIC_VALUE : String(50);
+            COMMENT              : String(1000);
+            HADES_CREATED_ON     : Timestamp;
+            HADES_CREATED_BY     : String(200);
+            HADES_MODIFIED_ON    : Timestamp;
+            HADES_MODIFIED_BY    : String(200);
+            HADES_RECORD_MODE    : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_FEPM_T_TMM_CONFIRMATION_STATUS_CODE_DEFA_INCO_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_FEPM_T_TMM_CONFIRMATION_STATUS_CODE_DEFA_INCO_WRITE']
+        }
+    ])
+    entity HDI_FEPM_T_TMM_CONFIRMATION_STATUS_CODE_DEFA_INCO {
+        key EVALCODE          : String(12);
+            DESCRIPTION       : String(52);
+            DEFA_INCO         : String(1);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_FEPM_T_EUV_SO_ATTRIBUTES_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_FEPM_T_EUV_SO_ATTRIBUTES_WRITE']
+        }
+    ])
+    entity HDI_FEPM_T_EUV_SO_ATTRIBUTES {
+        key ID                : Integer;
+            SO_TITLE          : String(18);
+            ACTIVITY          : String(52);
+            TYPE              : String(52);
+            IN_SCOPE          : Integer;
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_FEPM_T_IB_CAM_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_FEPM_T_IB_CAM_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_FEPM_T_IB_CAM_MAPPING {
+            MODEL                : String(52);
+            CAB_GENERIC          : String(52);
+            ARCHITECTUREREVISION : String(52);
+            MACHINESPECIFICATION : String(52);
+            OVERLAYSPECIFICATION : String(52);
+        key UID                  : String(52);
+            CAM_COMMERCIALTYPE   : String(24);
+            CAM_MAINTYPE         : String(24);
+            CAM_GENERICTYPE      : String(24);
+            PLATFORM             : String(52);
+            HADES_CREATED_ON     : Timestamp;
+            HADES_CREATED_BY     : String(200);
+            HADES_MODIFIED_ON    : Timestamp;
+            HADES_MODIFIED_BY    : String(200);
+            HADES_RECORD_MODE    : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_FEPM_T_IB_DATE_CORRECTION_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_FEPM_T_IB_DATE_CORRECTION_WRITE']
+        }
+    ])
+    entity HDI_FEPM_T_IB_DATE_CORRECTION {
+        key CORRTYPE            : String(30);
+        key MACHINEID           : String(18);
+        key FROM_DATE           : Date;
+        key TO_DATE             : Date;
+            FUNCTIONAL_LOCATION : String(30);
+            SOURCE              : String(30);
+            MATERIAL            : String(18);
+            HADES_CREATED_ON    : Timestamp;
+            HADES_CREATED_BY    : String(200);
+            HADES_MODIFIED_ON   : Timestamp;
+            HADES_MODIFIED_BY   : String(200);
+            HADES_RECORD_MODE   : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_LEGAL_KPI_MANUAL_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_LEGAL_KPI_MANUAL_WRITE']
+        }
+    ])
+    entity HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_LEGAL_KPI_MANUAL {
+        key REPORT_TAGS       : String(250);
+            UOM               : String(50);
+            COUNT_OF_REPORTS  : Integer;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_SECOBS_T_HANA_TDS_TO_ADB_REPLICATED_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_SECOBS_T_HANA_TDS_TO_ADB_REPLICATED_WRITE']
+        }
+    ])
+    entity HDI_SECOBS_T_HANA_TDS_TO_ADB_REPLICATED {
+        key UID               : Integer;
+            SCHEMA_NAME       : String(128);
+            OBJECT_NAME       : String(5000);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_MANUAL_INFO_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_MANUAL_INFO_WRITE']
+        }
+    ])
+    entity HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_MANUAL_INFO {
+        key APM_ID              : String(6);
+            METRIC_ID           : String(15);
+            WDESK_ID            : String(5);
+            WDESK_DIMENSION     : String(50);
+            COLIBRA_DESCRIPTION : String(256);
+            SECTOR              : String(100);
+            HADES_CREATED_ON    : Timestamp;
+            HADES_CREATED_BY    : String(200);
+            HADES_MODIFIED_ON   : Timestamp;
+            HADES_MODIFIED_BY   : String(200);
+            HADES_RECORD_MODE   : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_REXX_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_REXX_WRITE']
+        }
+    ])
+    entity HDI_CANDIDATE_JOURNEY_T_REXX {
+        key DATE                           : String(10);
+        key YEAR                           : Integer;
+            QUARTER                        : String(2);
+            MONTH                          : String(2);
+            COUNTRY                        : String(25);
+            MARKET                         : String(25);
+            TOTAL_APPLICATIONS             : Integer64;
+            TIME_TO_HIRE                   : Integer64;
+            TOTAL_HIRED                    : Integer64;
+            APPLICATION_TO_INTERVIEW_SPEED : Integer;
+            INTERVIEWS                     : Integer64;
+            IMMEDIATE_REJECTIONS           : Integer64;
+            HADES_CREATED_ON               : Timestamp;
+            HADES_CREATED_BY               : String(200);
+            HADES_MODIFIED_ON              : Timestamp;
+            HADES_MODIFIED_BY              : String(200);
+            HADES_RECORD_MODE              : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_DIAGNOSTICS_T_AUTO_STOP_JOBS_EXCEPTIONS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_DIAGNOSTICS_T_AUTO_STOP_JOBS_EXCEPTIONS_WRITE']
+        }
+    ])
+    entity HDI_DIAGNOSTICS_T_AUTO_STOP_JOBS_EXCEPTIONS {
+        key SCHEMA_NAME        : String(256);
+        key SCHEDULER_JOB_NAME : String(256);
+            HADES_CREATED_ON   : Timestamp;
+            HADES_CREATED_BY   : String(200);
+            HADES_MODIFIED_ON  : Timestamp;
+            HADES_MODIFIED_BY  : String(200);
+            HADES_RECORD_MODE  : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CLS_FI_T_TRADINGPARTNER_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CLS_FI_T_TRADINGPARTNER_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_CLS_FI_T_TRADINGPARTNER_MAPPING {
+        key CLS_ACCOUNT         : String(6);
+        key VALIDFROM           : Date;
+            VALIDTO             : Date;
+            CSAP_TRADINGPARTNER : String(6);
+            HADES_CREATED_ON    : Timestamp;
+            HADES_CREATED_BY    : String(200);
+            HADES_MODIFIED_ON   : Timestamp;
+            HADES_MODIFIED_BY   : String(200);
+            HADES_RECORD_MODE   : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CLS_FI_T_ACCOUNT_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CLS_FI_T_ACCOUNT_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_CLS_FI_T_ACCOUNT_MAPPING {
+        key CLS_ACCOUNT       : String(6);
+        key CLS_DEPARTMENT    : String(3);
+        key VALIDFROM         : Date;
+            VALIDTO           : Date;
+            CSAP_ACCOUNT      : String(10);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CLS_FI_T_COUNTRY_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CLS_FI_T_COUNTRY_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_CLS_FI_T_COUNTRY_MAPPING {
+        key CLS_COUNTRY       : String(4);
+        key VALIDFROM         : Date;
+            VALIDTO           : Date;
+            CSAP_COUNTRY      : String(2);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CLS_FI_T_CURRENCY_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CLS_FI_T_CURRENCY_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_CLS_FI_T_CURRENCY_MAPPING {
+        key CLS_CURRENCY      : String(3);
+        key VALIDFROM         : Date;
+            VALIDTO           : Date;
+            CSAP_CURRENCY     : String(5);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_CANDIDATE_SURVEY_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_CANDIDATE_SURVEY_WRITE']
+        }
+    ])
+    entity HDI_CANDIDATE_JOURNEY_T_CANDIDATE_SURVEY {
+        key RESPONSE_ID          : String(55);
+            SURVEYTYPE           : String(55);
+            DEPARTMENT           : String(255);
+            COSTCENTER           : String(255);
+            LOCATION             : String(255);
+            RECORDED_DATE        : String(255);
+            SOURCE               : String(255);
+            OVERALL_EXPERIENCE   : String(2);
+            INFORMED_EXPERIENCE  : String(55);
+            ONLINE_EXPERIENCE    : String(2);
+            INTERVIEW_EXPERIENCE : String(2);
+            FEEDBACK_EXPERIENCE  : String(2);
+            DATE                 : String(10);
+            HADES_CREATED_ON     : Timestamp;
+            HADES_CREATED_BY     : String(200);
+            HADES_MODIFIED_ON    : Timestamp;
+            HADES_MODIFIED_BY    : String(200);
+            HADES_RECORD_MODE    : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_QUALTRICS_CES_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_QUALTRICS_CES_WRITE']
+        }
+    ])
+    entity HDI_CANDIDATE_JOURNEY_T_QUALTRICS_CES {
+            STARTDATE            : String(30);
+            ENDDATE              : String(30);
+            STATUS               : String(55);
+            IPADRESS             : String(255);
+            PROGRESS             : String(4);
+            DURATION             : Integer;
+            FINISHED             : String(5);
+            RECORDED_DATE        : String(30);
+        key RESPONSE_ID          : String(25);
+            RECIPIENT_LAST_NAME  : String(100);
+            RECIPIENT_FIRST_NAME : String(100);
+            RECIPIENT_EMAIL      : String(255);
+            EXTERNAL_REFERENCE   : String(255);
+            LOCATION_LATTITUDE   : String(255);
+            LOCATION_LONGTITUDE  : String(255);
+            DISTRIBUTION_CHANNEL : String(10);
+            USER_LANGUAGE        : String(2);
+            Q1                   : String(55);
+            Q2                   : String(255);
+            Q3                   : String(3);
+            Q4                   : String(255);
+            HADES_CREATED_ON     : Timestamp;
+            HADES_CREATED_BY     : String(200);
+            HADES_MODIFIED_ON    : Timestamp;
+            HADES_MODIFIED_BY    : String(200);
+            HADES_RECORD_MODE    : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_QUALTRICS_CLARITY_SCORE_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_QUALTRICS_CLARITY_SCORE_WRITE']
+        }
+    ])
+    entity HDI_CANDIDATE_JOURNEY_T_QUALTRICS_CLARITY_SCORE {
+            STARTDATE            : String(30);
+            ENDDATE              : String(30);
+            STATUS               : String(55);
+            PROGRESS             : String(4);
+            DURATION             : Integer;
+            FINISHED             : String(5);
+            RECORDED_DATE        : String(30);
+        key RESPONSE_ID          : String(25);
+            DISTRIBUTION_CHANNEL : String(10);
+            USER_LANGUAGE        : String(2);
+            Q1                   : String(3);
+            URL                  : String(5000);
+            HADES_CREATED_ON     : Timestamp;
+            HADES_CREATED_BY     : String(200);
+            HADES_MODIFIED_ON    : Timestamp;
+            HADES_MODIFIED_BY    : String(200);
+            HADES_RECORD_MODE    : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_QUALTRICS_INVESTOR_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_CANDIDATE_JOURNEY_T_QUALTRICS_INVESTOR_WRITE']
+        }
+    ])
+    entity HDI_CANDIDATE_JOURNEY_T_QUALTRICS_INVESTOR {
+            STARTDATE            : String(30);
+            ENDDATE              : String(30);
+            STATUS               : String(55);
+            PROGRESS             : String(4);
+            DURATION             : Integer;
+            FINISHED             : String(5);
+            RECORDED_DATE        : String(30);
+        key RESPONSE_ID          : String(25);
+            DISTRIBUTION_CHANNEL : String(10);
+            USER_LANGUAGE        : String(2);
+            Q1                   : String(500);
+            Q3                   : String(255);
+            Q_AA_PARAMS          : String(255);
+            HADES_CREATED_ON     : Timestamp;
+            HADES_CREATED_BY     : String(200);
+            HADES_MODIFIED_ON    : Timestamp;
+            HADES_MODIFIED_BY    : String(200);
+            HADES_RECORD_MODE    : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_BRAND_STRENGTH_T_GLASSDOOR_COMPETITOR_RANKING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_BRAND_STRENGTH_T_GLASSDOOR_COMPETITOR_RANKING_WRITE']
+        }
+    ])
+    entity HDI_BRAND_STRENGTH_T_GLASSDOOR_COMPETITOR_RANKING {
+        key COMPANY               : String(55);
+            OVERALL_RATING        : Decimal;
+            CULTURE_VALUES        : Decimal;
+            DIVERSITY_INCLUSION   : Decimal;
+            WORK_LIFE_BALANCE     : Decimal;
+            SENIOR_MNGMT          : Decimal;
+            COMPENSATION_BENEFITS : Decimal;
+            CAREERS_OPPORTUNITIES : Decimal;
+            REVIEW_COUNT          : Decimal;
+        key YEAR                  : Integer;
+        key MONTH                 : String(2);
+            HADES_CREATED_BY      : String(200);
+            HADES_MODIFIED_ON     : Timestamp;
+            HADES_MODIFIED_BY     : String(200);
+            HADES_RECORD_MODE     : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_BRAND_STRENGTH_T_GLASSDOOR_REVIEW_RATING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_BRAND_STRENGTH_T_GLASSDOOR_REVIEW_RATING_WRITE']
+        }
+    ])
+    entity HDI_BRAND_STRENGTH_T_GLASSDOOR_REVIEW_RATING {
+        key REVIEWID                      : String(10);
+            SOURCE                        : String(25);
+            LINK_TO_REVIEW                : String(255);
+            TOPIC                         : String(55);
+            JOB_FUNCTION                  : String(55);
+            CITY                          : String(55);
+            STATE                         : String(55);
+            COUNTRY                       : String(55);
+            CURRENT_JOB                   : String(3);
+            EMPLOYMENT_STATUS_GD          : String(55);
+            MONTH                         : String(12);
+            OVERALL_RATING                : Integer;
+            CAREER_OPPORTUNTIES_RATING    : Integer;
+            COMPENSATION_BENEFITS_RATING  : Integer;
+            CULTURE_RATING                : Integer;
+            SENIOR_LEADERSHIP_RATING      : Integer;
+            WORK_LIFE_BALANCE             : Integer;
+            DIVERSITY_INCLUSION_RATING_GD : Integer;
+            CEO_APPROVAL                  : String(55);
+            BUSINESS_OUTLOOK_GD           : String(55);
+            RECOMMEND_A_FRIEND_GD         : String(55);
+            HEADLINE                      : String(255);
+            HADES_CREATED_ON              : Timestamp;
+            HADES_CREATED_BY              : String(200);
+            HADES_MODIFIED_ON             : Timestamp;
+            HADES_MODIFIED_BY             : String(200);
+            HADES_RECORD_MODE             : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_SPRINKLR_T_US_CAMPAIGN_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_SPRINKLR_T_US_CAMPAIGN_WRITE']
+        }
+    ])
+    entity HDI_SPRINKLR_T_US_CAMPAIGN {
+        key CAMPAIGN_NAME        : String(255);
+            CREATIVE_TYPE        : String(55);
+            COUNTRY              : String(55);
+            CHANNEL              : String(55);
+            CAMPAIGN_START_DATE  : String(10);
+            CAMPAIGN_END_DATE    : String(10);
+        key QTAG                 : String(55);
+        key DATE                 : String(10);
+            REALIZED_DOLLARS     : Decimal;
+            REALIZED_IMPRESSIONS : Integer;
+            CLICKS               : Integer;
+            HADES_CREATED_ON     : Timestamp;
+            HADES_CREATED_BY     : String(200);
+            HADES_MODIFIED_ON    : Timestamp;
+            HADES_MODIFIED_BY    : String(200);
+            HADES_RECORD_MODE    : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_LOGISTICS_T_STORAGETYPE_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_LOGISTICS_T_STORAGETYPE_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_MNF_LOGISTICS_T_STORAGETYPE_MAPPING {
+        key WAREHOUSE                : String(200);
+        key SOURCE_STORAGE_TYPE      : String(200);
+        key DESTINATION_STORAGE_TYPE : String(200);
+            STEP                     : String(200);
+            HADES_CREATED_ON         : Timestamp;
+            HADES_CREATED_BY         : String(200);
+            HADES_MODIFIED_ON        : Timestamp;
+            HADES_MODIFIED_BY        : String(200);
+            HADES_RECORD_MODE        : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_IC_INSTALL_T_MONTHLY_REVIEW_SCOPE_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_IC_INSTALL_T_MONTHLY_REVIEW_SCOPE_WRITE']
+        }
+    ])
+    entity HDI_IC_INSTALL_T_MONTHLY_REVIEW_SCOPE {
+        key REVIEW_MONTH      : String(20);
+        key EQUIPMENT         : String(20);
+        key PROJECT_TYPE      : String(20);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_IC_INSTALL_T_IP_AND_BLUEPRINT_COST_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_IC_INSTALL_T_IP_AND_BLUEPRINT_COST_WRITE']
+        }
+    ])
+    entity HDI_IC_INSTALL_T_IP_AND_BLUEPRINT_COST {
+        key RESPONSIBLE_UPDATE : String(100);
+        key PROJECT_TYPE_NAME  : String(50);
+        key PROJECT_TYPE       : String(20);
+        key LINE               : String(20);
+        key REGIO              : String(50);
+        key VALID_FROM         : Date;
+        key COST_BUCKETING     : String(100);
+        key PHASE              : String(50);
+            VALUE              : Decimal(15, 3);
+        key ORIGIN_OF_DATA     : String(50);
+            HADES_CREATED_ON   : Timestamp;
+            HADES_CREATED_BY   : String(200);
+            HADES_MODIFIED_ON  : Timestamp;
+            HADES_MODIFIED_BY  : String(200);
+            HADES_RECORD_MODE  : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_IC_INSTALL_T_SUPPORTING_DEPT_ACTUALS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_IC_INSTALL_T_SUPPORTING_DEPT_ACTUALS_WRITE']
+        }
+    ])
+    entity HDI_IC_INSTALL_T_SUPPORTING_DEPT_ACTUALS {
+        key REGION                        : String(10);
+        key TYPE                          : String(10);
+        key YEAR                          : String(10);
+        key PLATFORM                      : String(10);
+        key PROJECT_TYPE                  : String(10);
+            CS_SUPPORT                    : Decimal(15, 3);
+            EF_SUPPORT                    : Decimal(15, 3);
+            MS                            : Decimal(15, 3);
+            SCM_ALLOCATION                : Decimal(15, 3);
+            SCM_OTHER                     : Decimal(15, 3);
+            SCM_HEADCOUNT                 : Decimal(15, 3);
+            SCM_TOOLING                   : Decimal(15, 3);
+            SCM_WAREHOUSE                 : Decimal(15, 3);
+            SCM_DUTIES                    : Decimal(15, 3);
+            SCM_DUTIES_UNALLOCATED        : Decimal(15, 3);
+            FREIGHT_MI_OTHER              : Decimal(15, 3);
+            FREIGHT_MI_PDL                : Decimal(15, 3);
+            FREIGHT_MILKRUN               : Decimal(15, 3);
+            FREIGHT_PI_BTS                : Decimal(15, 3);
+            FREIGHT_PI_PDL                : Decimal(15, 3);
+            FREIGHT_REVERSE_FLOW_R4R      : Decimal(15, 3);
+            FREIGHT_UNALLOCATED           : Decimal(15, 3);
+            FREIGHT_UNPLANNED             : Decimal(15, 3);
+            FREIGHT_FSD                   : Decimal(15, 3);
+            FREIGHT_MOVE_PACKS            : Decimal(15, 3);
+            FREIGHT_RETM                  : Decimal(15, 3);
+            FREIGHT_PRE_INSTALL_MATERIALS : Decimal(15, 3);
+            KG_EVENT                      : Decimal(15, 3);
+            ORDERLINES_EVENT              : Decimal(15, 3);
+            KG_UNPLANNED_FSD_EVENT        : Decimal(15, 3);
+            KG_EMERGENCY                  : Decimal(15, 3);
+            UNPLANNED_EMERGENCIES_EVENT   : Decimal(15, 3);
+            UNEXPECTED_MATERIALS_EVENT    : Decimal(15, 3);
+            HADES_CREATED_ON              : Timestamp;
+            HADES_CREATED_BY              : String(200);
+            HADES_MODIFIED_ON             : Timestamp;
+            HADES_MODIFIED_BY             : String(200);
+            HADES_RECORD_MODE             : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_IC_INSTALL_T_MILESTONE_TO_INSTALL_PHASE_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_IC_INSTALL_T_MILESTONE_TO_INSTALL_PHASE_WRITE']
+        }
+    ])
+    entity HDI_IC_INSTALL_T_MILESTONE_TO_INSTALL_PHASE {
+        key MILESTONE         : String(100);
+            MILESTONE_SHORT   : String(20);
+            PHASE             : String(50);
+            SUB_PHASE         : String(50);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_IC_INSTALL_T_CALCULATE_WORKLOAD_JOB_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_IC_INSTALL_T_CALCULATE_WORKLOAD_JOB_WRITE']
+        }
+    ])
+    entity HDI_IC_INSTALL_T_CALCULATE_WORKLOAD_JOB {
+        key PROJECT_TYPE             : String(200);
+        key MILESTONE                : String(200);
+        key ROLE                     : String(200);
+        key QUALIFICATION            : String(200);
+        key TASK                     : String(10);
+            CALCULATE_WORKLOAD_SHIFT : String(3);
+            HADES_CREATED_ON         : Timestamp;
+            HADES_CREATED_BY         : String(200);
+            HADES_MODIFIED_ON        : Timestamp;
+            HADES_MODIFIED_BY        : String(200);
+            HADES_RECORD_MODE        : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_SAR_T_MAPPING_FC_CS_ORGANIZATION_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_SAR_T_MAPPING_FC_CS_ORGANIZATION_WRITE']
+        }
+    ])
+    entity HDI_SAR_T_MAPPING_FC_CS_ORGANIZATION {
+        key FAMILY_PROJECTS   : String(100);
+        key PRODUCT           : String(100);
+        key FC                : String(10);
+        key CS_CLUSTER        : String(25);
+            KOREA             : String(25);
+            CS_PL             : String(25);
+            CE_GL             : String(25);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_CSAP_TABLES_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_CSAP_TABLES_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_CSAP_TABLES_OVERVIEW {
+            TABLE_NAME                  : String(256);
+        key TABLE_NAME_KEY              : String(256);
+            Z_TABLE_IND                 : String(20);
+            SUM_RECORD_COUNT            : Integer64;
+            SUM_MEMORY_SIZE_IN_TOTAL    : Integer64;
+            VIEWREF                     : String(100);
+            APPLICATION_COMPONENT       : String(100);
+            REPLACEMENT_VIEW_EXISTS_IND : String(20);
+            COUNT_Z_COLUMNS             : Integer;
+            Z_COLUMNS_EXIST_IND         : String(20);
+            COUNT_NEW_FIELD             : Integer;
+            COUNT_REMOVED_FIELD         : Integer;
+            COUNT_DIFFERENT_LENGTH      : Integer;
+            COUNT_DIFFERENT_TYPE        : Integer;
+            COUNT_DIFFERENT_POSITION    : Integer;
+            FIELD_CHANGE_IMPACT_IND     : String(20);
+            POTENTIAL_IMPACT_IND        : String(20);
+            WEIGHT                      : Integer;
+            COMPONENT                   : String(20);
+            USED_BY_SERVICES_IND        : String(20);
+            MIGRATED_FROM_BW_IND        : String(20);
+            ENHANCED_VERSION_IND        : String(20);
+            COMPLEXITY                  : String(30);
+            ADJUSTED_COMPLEXITY         : String(30);
+            SIMPLIFICATION_IND          : String(20);
+            KDD_IND                     : String(20);
+            DATA_IMPACT                 : String(20);
+            COUNT_WHERE_USED            : Integer;
+            ERP_BASELINE_IND            : String(20);
+            ERP_IMPACTED_IND            : String(20);
+            GTR_LEVEL_REMEDIATED_IND    : String(20);
+            ERP_CONV_STATUS             : String(30);
+            COMMENTS                    : String(5000);
+            DATA_SELECTION_CRITERIA     : String(5000);
+            BATCH_JOB_COMMENTS          : String(5000);
+            BATCH_JOB_TIMESTAMP         : Date;
+            TABLE_REMOVED_IND           : String(20);
+            HADES_CREATED_ON            : Timestamp;
+            HADES_CREATED_BY            : String(200);
+            HADES_MODIFIED_ON           : Timestamp;
+            HADES_MODIFIED_BY           : String(200);
+            HADES_RECORD_MODE           : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_OBJECTS_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_OBJECTS_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_OBJECTS_OVERVIEW {
+            VALUE_STREAM           : String(150);
+            PORTFOLIO              : String(150);
+            DOMAIN                 : String(100);
+            ART                    : String(150);
+            RESPONSIBLE_TEAM       : String(150);
+        key SCHEMA_NAME            : String(256);
+        key OBJECT_NAME            : String(256);
+            OBJECT_TYPE            : String(32);
+            COUNT_BASE_OBJECT_NAME : Integer;
+            USED_BY_SERVICES_IND   : String(20);
+            MIGRATED_FROM_BW_IND   : String(20);
+            ENHANCED_VERSION_IND   : String(20);
+            COMPLEXITY             : String(30);
+            ADJUSTED_COMPLEXITY    : String(30);
+            ERP_BASELINE_IND       : String(20);
+            ERP_IMPACTED_IND       : String(20);
+            ERP_CONV_STATUS        : String(30);
+            COMMENTS               : String(5000);
+            BATCH_JOB_COMMENTS     : String(5000);
+            BATCH_JOB_TIMESTAMP    : Date;
+            OBJECT_REMOVED_IND     : String(20);
+            HADES_CREATED_ON       : Timestamp;
+            HADES_CREATED_BY       : String(200);
+            HADES_MODIFIED_ON      : Timestamp;
+            HADES_MODIFIED_BY      : String(200);
+            HADES_RECORD_MODE      : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_APPLICATIONS_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_APPLICATIONS_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_APPLICATIONS_OVERVIEW {
+        VALUE_STREAM            : String(150);
+        PORTFOLIO               : String(150);
+        DOMAIN                  : String(100);
+        ART                     : String(150);
+        RESPONSIBLE_TEAM        : String(150);
+        APPLICATION_NAME        : String(300);
+        COMPLEXITY              : String(30);
+        ADJUSTED_COMPLEXITY     : String(30);
+        ERP_BASELINE_IND        : String(20);
+        ERP_IMPACTED_IND        : String(20);
+        ERP_CONV_STATUS         : String(30);
+        COMMENTS                : String(5000);
+        BATCH_JOB_COMMENTS      : String(5000);
+        BATCH_JOB_TIMESTAMP     : Date;
+        APPLICATION_REMOVED_IND : String(20);
+        HADES_CREATED_ON        : Timestamp;
+        HADES_CREATED_BY        : String(200);
+        HADES_MODIFIED_ON       : Timestamp;
+        HADES_MODIFIED_BY       : String(200);
+        HADES_RECORD_MODE       : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : [
+                'HDI_HADES_T_HADES_TABLE_COLUMN_CONFIG_WRITE',
+                'authenticated-user'
+            ]
+        },
+        {
+            grant: 'WRITE',
+            to   : [
+                'HDI_HADES_T_HADES_TABLE_COLUMN_CONFIG_WRITE',
+                'authenticated-user'
+            ]
+        }
+    ])
+    entity HDI_HADES_T_HADES_TABLE_COLUMN_CONFIG {
+        key SCHEMA_NAME              : String(256);
+        key TABLE_NAME               : String(256);
+        key COLUMN_NAME              : String(256);
+            VISIBILITY_READ_ONLY_IND : String(5);
+            HADES_CREATED_ON         : Timestamp;
+            HADES_CREATED_BY         : String(200);
+            HADES_MODIFIED_ON        : Timestamp;
+            HADES_MODIFIED_BY        : String(200);
+            HADES_RECORD_MODE        : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_INFOLINKS_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_INFOLINKS_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_INFOLINKS_OVERVIEW {
+        key ASSET_ID                        : String(36);
+        key ITEM_ID                         : String(256);
+            TITLE                           : String(256);
+        key SYSTEM_SOURCE                   : String(100);
+            DATA_SOURCE                     : String(100);
+        key SOURCE_SCHEMA                   : String(256);
+        key SOURCE_TABLE                    : String(256);
+            SOURCEVALUE_STREAM              : String(150);
+            SOURCE_VALUE_STREAM             : String(150);
+            SOURCE_PORTFOLIO                : String(150);
+            SOURCE_DOMAIN                   : String(100);
+            SOURCE_ART                      : String(150);
+            SOURCE_RESPONSIBLE_TEAM         : String(150);
+            ANY_CSAP_TABLE_USED_OR_NOT_IND  : String(20);
+            COUNT_CSAP_IMPACTED_TABLES      : Integer;
+            MAIN_FOLDER                     : String(256);
+            SUB_FOLDER_1                    : String(256);
+            SUB_FOLDER_2                    : String(256);
+            SUB_FOLDER_3                    : String(256);
+            SUB_FOLDER_4                    : String(256);
+            SUB_FOLDER_5                    : String(256);
+            SUB_FOLDER_6                    : String(256);
+            SUB_FOLDER_7                    : String(256);
+            SUB_FOLDER_8                    : String(256);
+            SUB_FOLDER_9                    : String(256);
+            SUB_FOLDER_10                   : String(256);
+        key PATH                            : String(4000);
+            USAGE_LAST_12MONTH              : Integer;
+            IT_MANAGED_INFOLINK_IND         : String(30);
+            IT_OR_BUSINESS_MANAGED_INFOLINK : String(30);
+            CRITICALITY                     : String(30);
+            OWNER                           : String(100);
+            BUSINESS_GROUP                  : String(100);
+            COMPLEXITY                      : String(30);
+            ADJUSTED_COMPLEXITY             : String(30);
+            ERP_BASELINE_IND                : String(20);
+            ERP_IMPACTED_IND                : String(20);
+            ERP_CONV_STATUS                 : String(30);
+            COMMENTS                        : String(5000);
+            MIGRATED_FROM_BW_IND            : String(20);
+            ENHANCED_VERSION_IND            : String(20);
+            INFOLINK_REMOVED_IND            : String(20);
+            BATCH_JOB_COMMENTS              : String(5000);
+            HADES_CREATED_ON                : Timestamp;
+            HADES_CREATED_BY                : String(200);
+            HADES_MODIFIED_ON               : Timestamp;
+            HADES_MODIFIED_BY               : String(200);
+            HADES_RECORD_MODE               : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_REPORTS_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_REPORTS_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_REPORTS_OVERVIEW {
+        key ASSET_ID                       : String(36);
+        key ITEM_ID                        : String(256);
+            TITLE                          : String(256);
+        key SYSTEM_SOURCE                  : String(100);
+            ANY_CSAP_TABLE_USED_OR_NOT_IND : String(20);
+            COUNT_CSAP_IMPACTED_TABLES     : Integer;
+        key PATH                           : String(4000);
+            MAIN_FOLDER                    : String(256);
+            SUB_FOLDER_1                   : String(256);
+            SUB_FOLDER_2                   : String(256);
+            SUB_FOLDER_3                   : String(256);
+            SUB_FOLDER_4                   : String(256);
+            SUB_FOLDER_5                   : String(256);
+            SUB_FOLDER_6                   : String(256);
+            SUB_FOLDER_7                   : String(256);
+            SUB_FOLDER_8                   : String(256);
+            SUB_FOLDER_9                   : String(256);
+            SUB_FOLDER_10                  : String(256);
+            SECTOR                         : String(100);
+            BUSINESS_GROUP                 : String(100);
+            USER_NAME                      : String(256);
+            YEAR                           : String(4);
+            LAST_MODIFIED_ON               : Timestamp;
+            USAGE_LAST_12MONTH             : Integer;
+            UNIQUE_USERS                   : Integer;
+            USER_RATIO                     : Double;
+            LAST_ACCESSED_ON               : Timestamp;
+            CRITICALITY                    : String(30);
+            OWNER                          : String(100);
+            BASELINE_FILLED_BY             : String(256);
+            IT_OR_BUSINESS_MANAGED         : String(30);
+            COMPLEXITY                     : String(30);
+            ADJUSTED_COMPLEXITY            : String(30);
+            ERP_BASELINE_IND               : String(20);
+            ERP_IMPACTED_IND               : String(20);
+            ERP_CONV_STATUS                : String(30);
+            COMMENTS                       : String(5000);
+            MIGRATED_FROM_BW_IND           : String(20);
+            ENHANCED_VERSION_IND           : String(20);
+            REPORT_REMOVED_IND             : String(20);
+            BATCH_JOB_COMMENTS             : String(5000);
+            HADES_CREATED_ON               : Timestamp;
+            HADES_CREATED_BY               : String(200);
+            HADES_MODIFIED_ON              : Timestamp;
+            HADES_MODIFIED_BY              : String(200);
+            HADES_RECORD_MODE              : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_LOGISTICS_T_WAREHOUSE_TASK_PROCESS_STEP_FILTER_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_LOGISTICS_T_WAREHOUSE_TASK_PROCESS_STEP_FILTER_WRITE']
+        }
+    ])
+    entity HDI_MNF_LOGISTICS_T_WAREHOUSE_TASK_PROCESS_STEP_FILTER {
+        key WAREHOUSE               : String(4);
+        key PROCESS_STEP_TO_EXCLUDE : String(4);
+            HADES_CREATED_ON        : Timestamp;
+            HADES_CREATED_BY        : String(200);
+            HADES_MODIFIED_ON       : Timestamp;
+            HADES_MODIFIED_BY       : String(200);
+            HADES_RECORD_MODE       : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_LOGISTICS_T_STORAGEBIN_STAGNATION_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_LOGISTICS_T_STORAGEBIN_STAGNATION_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_MNF_LOGISTICS_T_STORAGEBIN_STAGNATION_MAPPING {
+        key WAREHOUSE         : String(200);
+            STAGNATION_TYPE   : String(200);
+            TYPE              : String(200);
+            OWNER             : String(200);
+            AREA_OWNER        : String(200);
+            AREA              : String(200);
+        key BIN_STORAGE_TYPE  : String(200);
+        key BIN_STORAGE_BIN   : String(200);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_SYSTEM_CHECKS_T_HANA_CLOUD_PLATFORM_DAILY_CHECKS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_SYSTEM_CHECKS_T_HANA_CLOUD_PLATFORM_DAILY_CHECKS_WRITE']
+        }
+    ])
+    entity HDI_SYSTEM_CHECKS_T_HANA_CLOUD_PLATFORM_DAILY_CHECKS {
+            ENVIRONMENT        : String(3);
+        key CHECK_DISCRIPTION  : String(100);
+            EXECUTED_TIMESTAMP : Timestamp;
+            COMMENTS           : String(500);
+            ACTION_TAKEN       : String(300);
+            ACTION_TAKEN_BY    : String(50);
+            HADES_CREATED_ON   : Timestamp;
+            HADES_CREATED_BY   : String(200);
+            HADES_MODIFIED_ON  : Timestamp;
+            HADES_MODIFIED_BY  : String(200);
+            HADES_RECORD_MODE  : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_LOGISTICS_T_STEP_DESCRIPTION_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_LOGISTICS_T_STEP_DESCRIPTION_WRITE']
+        }
+    ])
+    entity HDI_MNF_LOGISTICS_T_STEP_DESCRIPTION {
+        key WAREHOUSE         : String(4);
+        key STEP              : String(200);
+            STEP_DESCRIPTION  : String(200);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_PRODUCTION_PLANNING_T_ACTIONCARD_KPIS_PER_FACTORY_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_PRODUCTION_PLANNING_T_ACTIONCARD_KPIS_PER_FACTORY_WRITE']
+        }
+    ])
+    entity HDI_MNF_PRODUCTION_PLANNING_T_ACTIONCARD_KPIS_PER_FACTORY {
+        key MRPC_ANALYST      : String(100);
+        key KPI               : String(200);
+            SHOW              : String(1);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_PRODUCTION_PLANNING_T_ACTIONCARD_DYNAMIC_COLUMNS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_PRODUCTION_PLANNING_T_ACTIONCARD_DYNAMIC_COLUMNS_WRITE']
+        }
+    ])
+    entity HDI_MNF_PRODUCTION_PLANNING_T_ACTIONCARD_DYNAMIC_COLUMNS {
+        key KPI               : String(100);
+        key COLUMN_NAME       : String(100);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BW_OBJECTS_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BW_OBJECTS_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_BW_OBJECTS_OVERVIEW {
+            VALUE_STREAM          : String(150);
+            PORTFOLIO             : String(150);
+            DOMAIN                : String(100);
+            ART                   : String(150);
+            RESPONSIBLE_TEAM      : String(150);
+            DEVELOPER             : String(50);
+            SECTOR                : String(150);
+            SYSTEM                : String(30);
+        key BW_OBJECT             : String(32);
+            BW_OBJECT_DESCRIPTION : String(250);
+            INFOAREA_NAME         : String(32);
+            INFOAREA_DESCRIPTION  : String(250);
+            TYPE                  : String(4);
+            LSA_LAYER             : String(40);
+            IMPACTED_IND          : String(20);
+            COMPLEXITY            : String(30);
+            CON_STATUS            : String(30);
+            NEW_OBJECT            : String(32);
+            DOCUMENTATION         : String(5000);
+            COMMENTS              : String(5000);
+            BATCH_JOB_COMMENTS    : String(5000);
+            BATCH_JOB_TIMESTAMP   : Date;
+            HADES_CREATED_ON      : Timestamp;
+            HADES_CREATED_BY      : String(200);
+            HADES_MODIFIED_ON     : Timestamp;
+            HADES_MODIFIED_BY     : String(200);
+            HADES_RECORD_MODE     : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BW_EXTRACTION_LAYER_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BW_EXTRACTION_LAYER_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_BW_EXTRACTION_LAYER_OVERVIEW {
+            VALUE_STREAM                                              : String(150);
+            PORTFOLIO                                                 : String(150);
+            DOMAIN                                                    : String(100);
+            ART                                                       : String(150);
+            RESPONSIBLE_TEAM                                          : String(150);
+            DEVELOPER                                                 : String(50);
+            SECTOR                                                    : String(150);
+        key DATASOURCE                                                : String(30);
+            CURRENT_SRC_SYSTEM                                        : String(10);
+            TYPE_OF_EXTRACTOR                                         : String(10);
+            APPLIC_COMPONENT                                          : String(20);
+            CLASSIFICTION                                             : String(150);
+            CATEGORY                                                  : String(150);
+            IMPACTED_IND                                              : String(20);
+            CON_STATUS                                                : String(30);
+            NEW_SRC_SYSTEM                                            : String(10);
+            NEW_DATASOURCE                                            : String(30);
+            OLD_ACQUISITION_LAYER_INFOPROVIDER                        : String(100);
+            NEW_ACQUISITION_LAYER_INFOPROVIDER                        : String(100);
+            NEW_DATASOURCE_NAME                                       : String(150);
+            DOCUMENTATION                                             : String(5000);
+            COMMENTS                                                  : String(5000);
+            SOURCE_TABLE                                              : String(256);
+            EXTRACTOR_NAME                                            : String(150);
+            EXTRACTION_METHOD                                         : String(2);
+            LONG_DESCRIPTION                                          : String(250);
+            Z_COLUMN_IND                                              : String(20);
+            RECOMMENDATION_BASED_ON_DECISION_TREE                     : String(150);
+            COMPATIBILITY_VIEW_IND                                    : String(20);
+            FIELD_CHANGE_REMOVED_ADDED_TYPE_CHANGE_IND                : String(20);
+            RESTRICTIONS_MANDATORY_FOR_STATUS_DS_WORKING_RESTRICTIONS : String(150);
+            RELATED_SIMPLIFICATION_ITEM                               : String(150);
+            NOTE                                                      : String(10);
+            COMPLEXITY                                                : String(30);
+            ADJUSTED_COMPLEXITY                                       : String(30);
+            BATCH_JOB_COMMENTS                                        : String(5000);
+            BATCH_JOB_TIMESTAMP                                       : Date;
+            HADES_CREATED_ON                                          : Timestamp;
+            HADES_CREATED_BY                                          : String(200);
+            HADES_MODIFIED_ON                                         : Timestamp;
+            HADES_MODIFIED_BY                                         : String(200);
+            HADES_RECORD_MODE                                         : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_LOGISTICS_T_NEED_DATETIME_CONFIGURATION_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_LOGISTICS_T_NEED_DATETIME_CONFIGURATION_WRITE']
+        }
+    ])
+    entity HDI_MNF_LOGISTICS_T_NEED_DATETIME_CONFIGURATION {
+        key WAREHOUSE                       : String(4);
+        key SHIPPING_CONDITION              : String(2);
+            EFFECTIVE_NEED_DTM_BASED_ON     : String(50);
+            EFFECTIVE_ACTUAL_DTM_BASED_ON_1 : String(50);
+            EFFECTIVE_ACTUAL_DTM_BASED_ON_2 : String(50);
+            EFFECTIVE_ACTUAL_DTM_BASED_ON_3 : String(50);
+            EFFECTIVE_ACTUAL_DTM_BASED_ON_4 : String(50);
+            SLA_HRS                         : Decimal(5, 2);
+            HADES_CREATED_ON                : Timestamp;
+            HADES_CREATED_BY                : String(200);
+            HADES_MODIFIED_ON               : Timestamp;
+            HADES_MODIFIED_BY               : String(200);
+            HADES_RECORD_MODE               : String(1);
+    };
+
+
+    
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_LOGISTICS_T_OTIF_CONFIG_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_LOGISTICS_T_OTIF_CONFIG_WRITE']
+        }
+    ])
+    entity HDI_MNF_LOGISTICS_T_OTIF_CONFIG {
+        key WAREHOUSE : String(4);
+  key OTIF_CATEGORY_VALUE : String(50);
+  EFFECTIVE_NEED_DTM_BASED_ON : String(50);
+  EFFECTIVE_ACTUAL_DTM_BASED_ON_1 : String(50);
+  EFFECTIVE_ACTUAL_DTM_BASED_ON_2 : String(50);
+  SLA_HRS : Decimal(5,2);
+  OTR_REQUEST_LEADTIME : Integer;
+  OTR_REQUEST_LEADTIME_UOM : String(7);
+  OTR_REQUEST_LEADTIME_TYPE : String(50);
+  HADES_CREATED_ON : Timestamp;
+  HADES_CREATED_BY : String(200);
+  HADES_MODIFIED_ON : Timestamp;
+  HADES_MODIFIED_BY : String(200);
+  HADES_RECORD_MODE : String(1);
+    };
+
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_LOGISTICS_T_WAREHOUSE_OTR_TIMEBLOCK_AGREEMENT_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_LOGISTICS_T_WAREHOUSE_OTR_TIMEBLOCK_AGREEMENT_WRITE']
+        }
+    ])
+    entity HDI_MNF_LOGISTICS_T_WAREHOUSE_OTR_TIMEBLOCK_AGREEMENT {
+        key WAREHOUSE              : String(4);
+        key DELIVERY_WEEK_DAY      : String(1);
+        key DELIVERY_START_TIME    : String(8);
+            DELIVERY_END_TIME      : String(8);
+            REQUEST_BEFORE_WEEKDAY : String(1);
+            REQUEST_BEFORE_TIME    : String(8);
+            HADES_CREATED_ON       : Timestamp;
+            HADES_CREATED_BY       : String(200);
+            HADES_MODIFIED_ON      : Timestamp;
+            HADES_MODIFIED_BY      : String(200);
+            HADES_RECORD_MODE      : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LHM_PCM_T_KEYWORDS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LHM_PCM_T_KEYWORDS_WRITE']
+        }
+    ])
+    entity HDI_LHM_PCM_T_KEYWORDS {
+        ID                : String(50);
+        TYPE              : String(50);
+        PART              : String(50);
+        KEYWORD           : String(100);
+        KEYWORD_ADJ       : String(100);
+        FC                : String(50);
+        CLUSTER           : String(50);
+        FAILURE_MODULES   : String(50);
+        FAILURE_MOD_SYMP  : String(100);
+        SEARCH_W_SPACE    : String(50);
+        CLUSTER_PL        : String(50);
+        FEEDBACK          : String(250);
+        FILTER            : String(50);
+        COLUMN1           : String(50);
+        CHECK_GHEC        : String(200);
+        CHECK_GHEC2       : String(50);
+        DUPLICATE         : String(50);
+        CHARACTERS_COUNT  : String(50);
+        HADES_CREATED_ON  : Timestamp;
+        HADES_CREATED_BY  : String(200);
+        HADES_MODIFIED_ON : Timestamp;
+        HADES_MODIFIED_BY : String(200);
+        HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LHM_PCM_T_BUCKETLIST_12NC_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LHM_PCM_T_BUCKETLIST_12NC_WRITE']
+        }
+    ])
+    entity HDI_LHM_PCM_T_BUCKETLIST_12NC {
+        key TOP_X12NC         : String(200);
+            DESCRIPTION       : String(200);
+        key GROUP             : String(100);
+            EXCL              : String(10);
+            COLUMN10          : String(100);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LHM_PCM_T_PART_GROUP_LATESTSUCCESSOR_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LHM_PCM_T_PART_GROUP_LATESTSUCCESSOR_WRITE']
+        }
+    ])
+    entity HDI_LHM_PCM_T_PART_GROUP_LATESTSUCCESSOR {
+        key LATEST_SUCCESSOR  : String(200);
+            DESCRIPTION       : String(250);
+            PART_GROUP        : String(100);
+            MODULE_GROUP      : String(100);
+            PART_FC           : String(100);
+            PART_SF           : String(100);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LHM_PCM_T_SO_TO_FM_MANUAL_OVERRIDE_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LHM_PCM_T_SO_TO_FM_MANUAL_OVERRIDE_WRITE']
+        }
+    ])
+    entity HDI_LHM_PCM_T_SO_TO_FM_MANUAL_OVERRIDE {
+        key SO                : String(100);
+            MODULE            : String(100);
+            SYMPTOM           : String(100);
+            PART              : String(100);
+            FC                : String(100);
+            FOCUS_AREA        : String(100);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_LHM_PCM_T_TOPX_PARTS_GROUP_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_LHM_PCM_T_TOPX_PARTS_GROUP_WRITE']
+        }
+    ])
+    entity HDI_LHM_PCM_T_TOPX_PARTS_GROUP {
+        key PART_GROUP_FAMILY : String(200);
+        key BUSINESS_LINE     : String(10);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_KDD_IMPACT_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_KDD_IMPACT_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_KDD_IMPACT_OVERVIEW {
+        key KDD_ID            : String(50);
+        key IMPACTED_TABLE    : String(150);
+            IMPACT_TYPE_IND   : String(20);
+            SHORT_DESCRIPTION : String(1000);
+            REFERENCE_LINK    : String(5000);
+            COMMENTS          : String(5000);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_KDD_OWNERSHIP_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_KDD_OWNERSHIP_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_KDD_OWNERSHIP {
+        key KDD_ID            : String(50);
+            LEADING_SECTOR    : String(100);
+            LEADING_ARCHITECT : String(256);
+            CONTACT_PERSON    : String(256);
+            REFERENCE_LINK    : String(5000);
+            COMMENTS          : String(5000);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_SAR_T_IMPACT_MATRIX_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_SAR_T_IMPACT_MATRIX_WRITE']
+        }
+    ])
+    entity HDI_SAR_T_IMPACT_MATRIX {
+        key DELIVERABLE        : String(200);
+        key SUBDELIVERABLE     : String(200);
+        key ACTUAL             : String(200);
+        key SUBSTATUS          : String(200);
+            EXECUTIONSTATUS    : String(200);
+            FSEIMPACTSTATEMENT : String(2000);
+            IMPACTLH           : Decimal(10, 2);
+            IMPACTUSD          : Decimal(10, 2);
+            DEACTION           : String(2000);
+            CEACTION           : String(2000);
+            FSEACTION          : String(2000);
+            HADES_CREATED_ON   : Timestamp;
+            HADES_CREATED_BY   : String(200);
+            HADES_MODIFIED_ON  : Timestamp;
+            HADES_MODIFIED_BY  : String(200);
+            HADES_RECORD_MODE  : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_SAR_T_ALL_SITES_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_SAR_T_ALL_SITES_WRITE']
+        }
+    ])
+    entity HDI_SAR_T_ALL_SITES {
+        key PLANT             : String(10);
+        key SITE              : String(50);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_SAR_T_CONFIGURATION_PARAMETERS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_SAR_T_CONFIGURATION_PARAMETERS_WRITE']
+        }
+    ])
+    entity HDI_SAR_T_CONFIGURATION_PARAMETERS {
+        key PROJECT_NAME      : String(40);
+        key MATNR             : String(18);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MNF_LOGISTICS_T_STORAGETYPES_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MNF_LOGISTICS_T_STORAGETYPES_WRITE']
+        }
+    ])
+    entity HDI_MNF_LOGISTICS_T_STORAGETYPES {
+        key WAREHOUSE             : String(4);
+        key STORAGE_TYPE          : String(4);
+            STORAGE_TYPE_CATEGORY : String(100);
+            HADES_CREATED_ON      : Timestamp;
+            HADES_CREATED_BY      : String(200);
+            HADES_MODIFIED_ON     : Timestamp;
+            HADES_MODIFIED_BY     : String(200);
+            HADES_RECORD_MODE     : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_IC_INSTALL_T_QUALIFICATION_NAME_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_IC_INSTALL_T_QUALIFICATION_NAME_WRITE']
+        }
+    ])
+    entity HDI_IC_INSTALL_T_QUALIFICATION_NAME {
+        key QUALIFICATION_NAME       : String(255);
+            HIGH_LEVEL_QUALIFICATION : String(255);
+            HADES_CREATED_ON         : Timestamp;
+            HADES_CREATED_BY         : String(200);
+            HADES_MODIFIED_ON        : Timestamp;
+            HADES_MODIFIED_BY        : String(200);
+            HADES_RECORD_MODE        : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BW_BEX_QUERY_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_BW_BEX_QUERY_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_BW_BEX_QUERY_OVERVIEW {
+            VALUE_STREAM                              : String(150);
+            PORTFOLIO                                 : String(150);
+            DOMAIN                                    : String(100);
+            ART                                       : String(150);
+            RESPONSIBLE_TEAM                          : String(150);
+            DEVELOPER                                 : String(50);
+            SECTOR                                    : String(150);
+        key BEX_QUERY                                 : String(150);
+            INFOPROVIDER                              : String(32);
+            INFOAREA_NAME                             : String(32);
+            INFOAREA_DESCRIPTION                      : String(250);
+            RESTRICTION_ON_INFOPROVIDER_SOURCE_SYSTEM : String(10);
+            IMPACTED_IND                              : String(20);
+            CON_STATUS                                : String(30);
+            DOCUMENTATION                             : String(5000);
+            COMMENTS                                  : String(5000);
+            BATCH_JOB_COMMENTS                        : String(5000);
+            BATCH_JOB_TIMESTAMP                       : Date;
+            HADES_CREATED_ON                          : Timestamp;
+            HADES_CREATED_BY                          : String(200);
+            HADES_MODIFIED_ON                         : Timestamp;
+            HADES_MODIFIED_BY                         : String(200);
+            HADES_RECORD_MODE                         : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_SAC_REPORTS_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_SAC_REPORTS_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_SAC_REPORTS_OVERVIEW {
+        key SOLUTIONS_NAME             : String(256);
+            SCHEMA_NAME                : String(256);
+        key OBJECT_NAME                : String(256);
+            PORTFOLIO                  : String(150);
+            DOMAIN                     : String(150);
+            TEAM                       : String(150);
+            ART                        : String(150);
+            OWNER                      : String(100);
+            CONTAINS_SAP_TABLES_IND    : String(20);
+            NUMBER_OF_TABLES           : Integer;
+            COMPLEXITY                 : String(30);
+            IT_OR_BUSINESS_MANAGED_IND : String(20);
+            CRITICALITY                : String(30);
+            ADJUSTED_COMPLEXITY        : String(30);
+            COMMENTS                   : String(5000);
+            ERP_CONV_STATUS            : String(30);
+            SOLUTIONS_REMOVED_IND      : String(20);
+            ERP_IMPACTED_IND           : String(20);
+            ERP_BASELINE_IND           : String(20);
+            BATCH_JOB_COMMENTS         : String(5000);
+            HADES_CREATED_ON           : Timestamp;
+            HADES_CREATED_BY           : String(200);
+            HADES_MODIFIED_ON          : Timestamp;
+            HADES_MODIFIED_BY          : String(200);
+            HADES_RECORD_MODE          : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_EXTERNAL_CONSUMPTIONS_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_EXTERNAL_CONSUMPTIONS_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_EXTERNAL_CONSUMPTIONS_OVERVIEW {
+        USER_NAME                  : String(256);
+        GRANTEE                    : String(256);
+        USER_DEACTIVATED_IND       : String(256);
+        CONSUMPTION_PATTERN        : String(150);
+        INTEGRATION_TYPE           : String(55);
+        DATA_ANALYTICS_IND         : String(20);
+        SYSTEM_USER                : String(150);
+        PORTFOLIO                  : String(150);
+        DOMAIN                     : String(100);
+        RESPONSIBLE_TEAM           : String(150);
+        TEAMNAME                   : String(150);
+        LEGACY_TEAM_NAME           : String(150);
+        ART                        : String(150);
+        SECTOR                     : String(150);
+        VALUE_STREAM               : String(150);
+        PO                         : String(150);
+        SM                         : String(150);
+        SA                         : String(150);
+        BUSINESS_STAKEHOLDER       : String(150);
+        CPO                        : String(150);
+        CLASSIFICATIONS            : String(150);
+        WITH_DIRECT_DEPENDENCY_IND : String(20);
+        COMPLXITY                  : String(30);
+        ADJUSTED_COMPLEXITY        : String(30);
+        COMMENTS                   : String(5000);
+        ERP_CONV_STATUS            : String(30);
+        USER_REMOVED_IND           : String(20);
+        ERP_IMPACTED_IND           : String(20);
+        ERP_BASELINE_IND           : String(20);
+        BATCH_JOB_COMMENTS         : String(5000);
+        HADES_CREATED_ON           : Timestamp;
+        HADES_CREATED_BY           : String(200);
+        HADES_MODIFIED_ON          : Timestamp;
+        HADES_MODIFIED_BY          : String(200);
+        HADES_RECORD_MODE          : String;
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_FSM_T_BPL_FUNCTIONAL_LOC_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_FSM_T_BPL_FUNCTIONAL_LOC_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_FSM_T_BPL_FUNCTIONAL_LOC_MAPPING {
+            BPO_NETWORK         : String(40);
+        key FUNCTIONAL_LOCATION : String(30);
+            HADES_CREATED_ON    : Timestamp;
+            HADES_CREATED_BY    : String(200);
+            HADES_MODIFIED_ON   : Timestamp;
+            HADES_MODIFIED_BY   : String(200);
+            HADES_RECORD_MODE   : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_SMT_T_BPL_COSTCENTER_MAPPING_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_SMT_T_BPL_COSTCENTER_MAPPING_WRITE']
+        }
+    ])
+    entity HDI_SMT_T_BPL_COSTCENTER_MAPPING {
+            BPO_NETWORK       : String(40);
+        key COSTCENTER        : String(10);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_CATEGORY4_REPORTS_OVERVIEW_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_CATEGORY4_REPORTS_OVERVIEW_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_CATEGORY4_REPORTS_OVERVIEW {
+        key ASSET_ID                  : String(36);
+            ASSET_DISPLAY_NAME        : String(2000);
+        key SOURCE_SYSTEM             : String(100);
+            BUSINESS_GROUP            : String(100);
+            SECTOR                    : String(100);
+            PATH                      : String(4000);
+            OWNER                     : String(100);
+            ERP_BUSINESS_CRITICAL_IND : String(4000);
+            ERP_MISSION_CRITICAL_IND  : String(4000);
+            ERP_IMPACTED_IND          : String(4000);
+            ERP_CONV_STATUS           : String(30);
+            COMMENTS                  : String(30);
+            COMPLEXITY                : String(30);
+            ADJUSTED_COMPLEXITY       : String(30);
+            ASSET_REMOVED_IND         : String(20);
+            BATCH_JOB_COMMENTS        : String(30);
+            HADES_CREATED_ON          : Timestamp;
+            HADES_CREATED_BY          : String(200);
+            HADES_MODIFIED_ON         : Timestamp;
+            HADES_MODIFIED_BY         : String(200);
+            HADES_RECORD_MODE         : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MFG_US_T_12NC_MAPPING_SF_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MFG_US_T_12NC_MAPPING_SF_WRITE']
+        }
+    ])
+    entity HDI_MFG_US_T_12NC_MAPPING_SF {
+        key MATERIAL          : String(18);
+            MATERIAL_LABEL    : String(100);
+            REPORT            : String(100);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_MFG_US_T_DGEN_PARAMS_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_MFG_US_T_DGEN_PARAMS_WRITE']
+        }
+    ])
+    entity HDI_MFG_US_T_DGEN_PARAMS {
+        key PARAMETER         : String(100);
+            REPORT            : String(100);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_SNAPSHOT_DATES_MANUAL_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_SNAPSHOT_DATES_MANUAL_WRITE']
+        }
+    ])
+    entity HDI_ESG_CSRD_MANUAL_T_ESG_CSRD_SNAPSHOT_DATES_MANUAL {
+        key SNAPSHOTEVENT     : String(100);
+        key SNAPSHOTYEAR      : Integer;
+            SNAPSHOTDEADLINE  : Date;
+            APPROVALDEADLINE  : Date;
+            SENDTOWDESK       : Date;
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_IC_INSTALL_T_CC_LABOR_RATES_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_IC_INSTALL_T_CC_LABOR_RATES_WRITE']
+        }
+    ])
+    entity HDI_IC_INSTALL_T_CC_LABOR_RATES {
+            SOURCE            : String(250);
+        key YEAR              : String(4);
+        key ZONE              : String(20);
+        key DEPARTMENTNAME    : String(100);
+            CC_DESCR          : String(100);
+            CC                : String(20);
+            CC_TRIM           : String(20);
+            OBJNR             : String(50);
+            HADES_CREATED_ON  : Timestamp;
+            HADES_CREATED_BY  : String(200);
+            HADES_MODIFIED_ON : Timestamp;
+            HADES_MODIFIED_BY : String(200);
+            HADES_RECORD_MODE : String(1);
+    };
+
+
+    @cds.persistence.exists
+    @(restrict: [
+        {
+            grant: 'READ',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_GTR_VALIDATION_TRACKER_WRITE']
+        },
+        {
+            grant: 'WRITE',
+            to   : ['HDI_GOVERNANCE_DASHBOARD_T_GTR_VALIDATION_TRACKER_WRITE']
+        }
+    ])
+    entity HDI_GOVERNANCE_DASHBOARD_T_GTR_VALIDATION_TRACKER {
+        key SCHEMA_NAME                     : String(256);
+        key TABLE_NAME                      : String(256);
+            COMPATIBILITY_VIEW_NAME         : String(256);
+            IMPACTED_IND                    : String(20);
+            REPLICATION_VALIDATION_COMMENTS : String(5000);
+            GTR_REMEDIATION_STATUS          : String(100);
+            GTR_REMEDIATION_COMMENTS        : String(5000);
+            HADES_CREATED_ON                : Timestamp;
+            HADES_CREATED_BY                : String(200);
+            HADES_MODIFIED_ON               : Timestamp;
+            HADES_MODIFIED_BY               : String(200);
+            HADES_RECORD_MODE               : String(1);
+    };
+
+}
